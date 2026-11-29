@@ -20,7 +20,8 @@ Com isso, a equipe consegue organizar propriedades compatíveis para futuros pro
 - documentos e pendências em um só lugar;
 - mapa e diagnóstico ambiental preliminar;
 - acompanhamento de ocorrências e atividades;
-- estimativa de carbono apenas como resultado preliminar.
+- estimativa de carbono apenas como resultado preliminar;
+- três PDFs automáticos: dossiê da propriedade, checklist documental e relatório de pré-elegibilidade.
 
 ## O que não faz parte desta primeira versão
 
@@ -28,6 +29,14 @@ Com isso, a equipe consegue organizar propriedades compatíveis para futuros pro
 - emissão e comercialização de créditos;
 - intermediação financeira ou promessa de retorno;
 - cálculo definitivo de carbono.
+
+## Entregáveis automáticos do MVP
+
+1. **Dossiê da propriedade rural** — consolida cadastro, área, localização e registros disponíveis.
+2. **Checklist documental** — apresenta documentos enviados e pendências de organização.
+3. **Relatório de pré-elegibilidade** — faz uma triagem informativa das informações disponíveis.
+
+Nenhum desses documentos substitui parecer jurídico, laudo, documento oficial, validação, verificação ou certificação. Uma proposta de projeto coletivo e uma minuta de Project Description (PD/PDD) ficam para uma etapa posterior, com revisão técnica.
 
 ## Pitch de 30 segundos
 

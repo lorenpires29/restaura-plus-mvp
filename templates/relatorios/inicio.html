@@ -2,8 +2,8 @@
 {% block titulo %}Relatórios{% endblock %}{% block titulo_topo %}Relatórios PDF{% endblock %}
 {% block conteudo %}
 <div class="cab-pagina">
-  <div><div class="sobre">Gestão · Exportação</div><h1>Relatórios em PDF</h1>
-  <p class="sub">Todo relatório traz data de emissão, identificação do objeto, autor da emissão e a classificação dos dados (registro, estimado, verificado, emitido). Dados demonstrativos saem marcados em todas as páginas.</p></div>
+  <div><div class="sobre">MVP · Documentos automáticos</div><h1>Documentos da propriedade</h1>
+  <p class="sub">O MVP gera três documentos de organização e triagem. Eles não substituem laudos, pareceres técnicos, certificação ou documentos emitidos por órgãos públicos.</p></div>
 </div>
 <div class="grade g-2">
   <div class="painel">
@@ -13,11 +13,9 @@
         <div class="campo"><label for="sel-prop">Propriedade</label><select id="sel-prop">{% for p in propriedades %}<option value="{{ p.pk }}">{{ p.nome }} · {{ p.municipio }}</option>{% empty %}<option value="">Nenhuma propriedade disponível</option>{% endfor %}</select></div>
       </form>
       <div class="etiquetas">
-        <a class="btn btn-p" data-rel="perfil" href="#">{% icone 'relatorio' %}Perfil da propriedade</a>
-        <a class="btn btn-p" data-rel="diagnostico" href="#">{% icone 'relatorio' %}Diagnóstico ambiental</a>
-        <a class="btn btn-p" data-rel="plano" href="#">{% icone 'relatorio' %}Plano de restauração</a>
-        <a class="btn btn-p" data-rel="monitoramento" href="#">{% icone 'relatorio' %}Histórico de monitoramento</a>
-        <a class="btn btn-p" data-rel="carbono" href="#">{% icone 'relatorio' %}Relatório preliminar de carbono</a>
+        <a class="btn btn-p" data-rel="perfil" href="#">{% icone 'relatorio' %}Dossiê da propriedade</a>
+        <a class="btn btn-p" data-rel="checklist-documental" href="#">{% icone 'relatorio' %}Checklist documental</a>
+        <a class="btn btn-p" data-rel="pre-elegibilidade" href="#">{% icone 'relatorio' %}Pré-elegibilidade</a>
       </div>
     </div>
   </div>

@@ -51,7 +51,7 @@ def propriedade(request, pk):
         registrar(p.agricultor, HistoricoAlteracao.Acao.ACESSO, "CPF/CNPJ incluído em relatório PDF", usuario=request.user)
     from apps.core.templatetags.restaura import mascarar
 
-    rel = RelatorioPDF("Perfil da propriedade", _ident_prop(p), ("REGISTRO", "ESTIMADO"), p.demonstrativo, request.user)
+    rel = RelatorioPDF("Dossiê da propriedade rural", _ident_prop(p), ("REGISTRO", "ESTIMADO"), p.demonstrativo, request.user)
     rel.secao("Identificação")
     rel.dados([
         ("Propriedade", p.nome), ("Status", p.get_status_display()),
@@ -80,7 +80,69 @@ def propriedade(request, pk):
     rel.aviso("Aprovação para participar da plataforma não equivale a aprovação para certificação de carbono.")
     rel.secao("Histórico de atividades")
     rel.tabela(["Data", "Tipo", "Descrição", "Executado por"], [[data(a.data), a.get_tipo_display(), a.descricao, a.responsavel] for a in p.atividades.all()[:30]], [20, 32, 92, 30])
-    return _resposta(rel, f"perfil-{p.nome}")
+    return _resposta(rel, f"dossie-{p.nome}")
+
+
+@login_required
+def checklist_documental(request, pk):
+    """Checklist de organização; não substitui análise jurídica ou ambiental."""
+    p = _prop(request, pk)
+    rel = RelatorioPDF("Checklist documental", _ident_prop(p), ("REGISTRO",), p.demonstrativo, request.user)
+    documentos = list(p.documentos.all())
+    rel.aviso("Este checklist organiza os documentos enviados à plataforma. Ele não comprova regularidade fundiária, ambiental ou elegibilidade para certificação.")
+    rel.secao("Itens recebidos")
+    rel.tabela(
+        ["Documento", "Categoria", "Situação", "Data"],
+        [[d.titulo, d.get_categoria_display(), d.get_situacao_display(), data(d.data_documento)] for d in documentos],
+        [72, 48, 40, 26],
+    )
+    if not documentos:
+        rel.paragrafo("Nenhum documento foi enviado para esta propriedade.")
+    rel.secao("Conferências iniciais")
+    categorias = {d.categoria for d in documentos if d.situacao == "APROVADO"}
+    itens = [
+        ("Identificação e vínculo do responsável", "Documentação fundiária" in [d.get_categoria_display() for d in documentos]),
+        ("CAR informado no cadastro", bool(p.codigo_car)),
+        ("Documento de CAR conferido", "CAR" in categorias),
+        ("Autorizações ou licenças, quando aplicáveis", "AUTORIZACAO" in categorias),
+    ]
+    rel.tabela(["Item", "Situação"], [[nome, "Recebido/conferido" if ok else "Pendente ou não aplicável"] for nome, ok in itens], [130, 56])
+    return _resposta(rel, f"checklist-documental-{p.nome}")
+
+
+@login_required
+def pre_elegibilidade(request, pk):
+    """Triagem interna, deliberadamente diferente de aprovação ou certificação."""
+    p = _prop(request, pk)
+    rel = RelatorioPDF("Relatório de pré-elegibilidade ambiental", _ident_prop(p), ("REGISTRO", "ESTIMADO"), p.demonstrativo, request.user)
+    rel.aviso("Documento informativo para triagem interna. Não constitui certificação ambiental, aprovação de projeto, parecer jurídico ou emissão de créditos de carbono.")
+    docs = p.documentos.all()
+    diags = p.diagnosticos.all()
+    itens = [
+        ("Cadastro da propriedade", bool(p.nome and p.municipio and p.area_total_ha)),
+        ("CAR informado", bool(p.codigo_car)),
+        ("Área indicada para restauração", bool(p.area_restauracao_ha)),
+        ("Documentos enviados", docs.exists()),
+        ("Diagnóstico ambiental registrado", diags.exists()),
+        ("Delimitação geográfica informada", bool(p.geometria or (p.latitude is not None and p.longitude is not None))),
+    ]
+    rel.secao("Situação inicial")
+    rel.tabela(["Critério de triagem", "Situação"], [[nome, "Informado" if ok else "A completar"] for nome, ok in itens], [130, 56])
+    rel.secao("Resumo")
+    rel.dados([
+        ("Área total declarada", f"{num(p.area_total_ha, 2)} ha"),
+        ("Área para restauração", f"{num(p.area_restauracao_ha, 2)} ha"),
+        ("Documentos enviados", str(docs.count())),
+        ("Diagnósticos registrados", str(diags.count())),
+    ])
+    pendentes = sum(not ok for _, ok in itens)
+    rel.paragrafo(
+        "A propriedade possui informações iniciais para seguir na organização do atendimento. "
+        "A participação em projetos futuros depende de análise técnica, jurídica e metodológica."
+        if not pendentes else
+        f"Há {pendentes} item(ns) de informação a completar antes de uma análise técnica mais detalhada."
+    )
+    return _resposta(rel, f"pre-elegibilidade-{p.nome}")
 
 
 @login_required
