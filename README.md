@@ -1,9 +1,8 @@
 # Restaura+ · MVP v2
 
-Plataforma de restauração produtiva e mercado de carbono para o Hackathon de Clima Cuiabá 2026 (Desafio 03 – Finanças verdes).
-Ela conecta agricultores, instituições financiadoras e o mercado de carbono em um fluxo rastreável:
+MVP de entrada para produtores em projetos de restauração produtiva, criado para o Hackathon de Clima Cuiabá 2026 (Desafio 03 – Finanças verdes).
 
-**investimento → restauração → monitoramento → verificação → créditos certificados → comercialização → distribuição → reinvestimento**
+Nesta primeira versão, o produtor concentra em um só lugar o cadastro da propriedade, documentos, diagnóstico preliminar e acompanhamento. A organização de projetos coletivos vem depois; certificação e créditos não fazem parte do escopo do MVP.
 
 Prompt de origem: [../prompts/mvp/plataforma-restauracao-carbono-mvp.md](../prompts/mvp/plataforma-restauracao-carbono-mvp.md).
 O MVP v1 (React, só front) está arquivado em [_antigo/](_antigo/).
@@ -54,6 +53,7 @@ Testes: `python manage.py test apps` (40 testes de permissões, cálculo de carb
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md): arquitetura, modelo de dados, permissões e decisões
 - [docs/INTEGRACOES.md](docs/INTEGRACOES.md): o que é real, o que depende de credencial e o que é demonstrativo
 - [docs/ROTEIRO-DEMO.md](docs/ROTEIRO-DEMO.md): roteiro da apresentação ao vivo
+- [docs/PITCH-MVP.md](docs/PITCH-MVP.md): narrativa curta e escopo da primeira versão
 - [docs/METODOLOGIA-CARBONO.md](docs/METODOLOGIA-CARBONO.md): como a estimativa é calculada e seus limites
 
 ## Avisos

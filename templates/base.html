@@ -18,6 +18,16 @@
     </a>
     <nav class="nav">
       {% with u=request.user %}
+      {% if u.e_agricultor %}
+      <a class="{% ativo 'core:inicio' True %}" href="{% url 'core:inicio' %}">{% icone 'painel' %}<span>Minha jornada</span></a>
+      <div class="nav-grupo"><div class="nav-titulo">Meu atendimento</div>
+        <a class="{% ativo 'propriedades:lista' True %}" href="{% url 'propriedades:lista' %}">{% icone 'propriedade' %}<span>Minha propriedade</span></a>
+        <a class="{% ativo 'monitoramento:mapa' %}" href="{% url 'monitoramento:mapa' %}">{% icone 'mapa' %}<span>Mapa e diagnóstico</span></a>
+      </div>
+      <div class="nav-grupo"><div class="nav-titulo">Acompanhamento</div>
+        <a class="{% ativo 'monitoramento:alertas' %}" href="{% url 'monitoramento:alertas' %}">{% icone 'satelite' %}<span>Monitoramento</span></a>
+      </div>
+      {% else %}
       <a class="{% ativo 'core:inicio' True %}" href="{% url 'core:inicio' %}" title="Painel">{% icone 'painel' %}<span>Painel</span></a>
 
       <div class="nav-grupo">
@@ -71,7 +81,7 @@
         {% endif %}
         <a class="{% ativo 'core:integracoes' %}" href="{% url 'core:integracoes' %}" title="Integrações e dados">{% icone 'integracao' %}<span>Integrações e dados</span></a>
       </div>
-      {% endwith %}
+      {% endif %}{% endwith %}
     </nav>
     <div class="sidebar-rodape">Hackathon de Clima Cuiabá 2026<br>Desafio 03 · Finanças verdes</div>
   </aside>

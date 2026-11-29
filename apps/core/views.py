@@ -43,6 +43,21 @@ def inicio(request):
     dados = indicadores.calcular(request.user)
     from apps.monitoramento.models import Alerta
 
+    if request.user.e_agricultor:
+        minhas = dados["propriedades"]
+        documentos = Documento.objects.filter(propriedade__in=minhas)
+        alertas_produtor = Alerta.objects.filter(
+            propriedade__in=minhas, status__in=["NOVO", "EM_ACOMPANHAMENTO"]
+        ).select_related("propriedade")[:4]
+        return render(request, "core/painel_produtor.html", {
+            **dados,
+            "minhas": minhas,
+            "propriedade_principal": minhas[0] if minhas else None,
+            "documentos_enviados": documentos.count(),
+            "documentos_pendentes": documentos.filter(situacao__in=["PENDENTE", "REJEITADO"]).count(),
+            "alertas_recentes": alertas_produtor,
+        })
+
     alertas = Alerta.objects.filter(
         propriedade__in=permissoes.propriedades_visiveis(request.user), status__in=["NOVO", "EM_ACOMPANHAMENTO"]
     ).select_related("propriedade")[:6]
@@ -53,8 +68,6 @@ def inicio(request):
         "mapa": mapa,
         "projetos": permissoes.projetos_visiveis(request.user).order_by("-status")[:5],
     }
-    if request.user.e_agricultor:
-        contexto["minhas"] = dados["propriedades"]
     return render(request, "core/painel.html", contexto)
 
 

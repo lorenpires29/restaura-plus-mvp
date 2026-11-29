@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Minha jornada{% endblock %}
+{% block titulo_topo %}Minha jornada{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div>
+    <div class="sobre">Central de atendimento do produtor</div>
+    <h1>Olá, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p class="sub">Um lugar simples para enviar documentos, entender o diagnóstico da sua área e acompanhar o atendimento.</p>
+  </div>
+  {% if propriedade_principal %}<div class="acoes"><a class="btn btn-primario" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">{% icone 'propriedade' %}Ver minha propriedade</a></div>{% endif %}
+</div>
+
+{% if propriedade_principal %}
+<section class="jornada-hero">
+  <div><span class="jornada-rotulo">Sua jornada agora</span><h2>{{ propriedade_principal.nome }}</h2><p>{{ propriedade_principal.municipio }}/{{ propriedade_principal.uf }} · {{ propriedade_principal.area_total_ha|num }} ha cadastrados</p></div>
+  <div class="jornada-status">{% selo propriedade_principal.status propriedade_principal.get_status_display %}<small>situação da sua participação</small></div>
+</section>
+<div class="jornada-etapas" aria-label="Etapas da jornada">
+  <a class="feita" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}"><span>1</span><strong>Cadastro</strong><small>Propriedade registrada</small></a>
+  <a class="{% if documentos_pendentes %}atual{% else %}feita{% endif %}" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos"><span>2</span><strong>Documentos</strong><small>{% if documentos_pendentes %}Há itens para acompanhar{% else %}{{ documentos_enviados }} enviado{{ documentos_enviados|pluralize:"s" }}{% endif %}</small></a>
+  <a href="{% url 'monitoramento:mapa' %}"><span>3</span><strong>Diagnóstico</strong><small>Mapa e uso do solo</small></a>
+  <a href="{% url 'carbono:painel' %}"><span>4</span><strong>Estimativa</strong><small>Carbono preliminar</small></a>
+  <a class="externa" href="#etapas-externas"><span>5</span><strong>Etapas externas</strong><small>Quando aplicável</small></a>
+</div>
+{% else %}
+<div class="aviso aviso-info">{% icone 'info' %}<p>Seu cadastro ainda não possui uma propriedade vinculada. Fale com a equipe do Restaura+ para iniciar o atendimento.</p></div>
+{% endif %}
+
+<div class="secao-titulo"><h2>O que você pode fazer agora</h2><span class="mudo">três ações para começar</span></div>
+<div class="grade g-3 jornada-acoes">
+  {% if propriedade_principal %}<a class="jornada-card" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos">{% icone 'documento' %}<div><h3>Enviar documentos</h3><p>Organize CAR, documentos fundiários, autorizações e evidências.</p><strong>{% if documentos_pendentes %}{{ documentos_pendentes }} pendência{{ documentos_pendentes|pluralize:"s" }}{% else %}Ver documentos{% endif %} {% icone 'seta' %}</strong></div></a>{% endif %}
+  <a class="jornada-card" href="{% url 'monitoramento:mapa' %}">{% icone 'mapa' %}<div><h3>Ver mapa preliminar</h3><p>Confira a delimitação da propriedade e as informações de uso do solo.</p><strong>Abrir mapa {% icone 'seta' %}</strong></div></a>
+  <a class="jornada-card" href="{% url 'monitoramento:alertas' %}">{% icone 'satelite' %}<div><h3>Acompanhar a área</h3><p>Consulte ocorrências e atualizações da equipe sobre sua propriedade.</p><strong>Ver acompanhamento {% icone 'seta' %}</strong></div></a>
+</div>
+
+<div class="grade g-2 mt-g">
+  <section class="painel"><div class="painel-cab"><h2>Resumo da propriedade</h2>{% if propriedade_principal %}<a class="btn btn-texto btn-p" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">Detalhes {% icone 'seta' %}</a>{% endif %}</div><div class="painel-corpo"><div class="kpis"><div class="kpi"><div class="kpi-rotulo">Área para restauração</div><div class="kpi-valor">{{ amb.ha_destinados|num:1 }}<small>ha</small></div></div><div class="kpi destaque"><div class="kpi-rotulo">Já restaurada</div><div class="kpi-valor">{{ amb.ha_restauracao|num:1 }}<small>ha</small></div></div><div class="kpi"><div class="kpi-rotulo">Estimativa de carbono</div><div class="kpi-valor">{% if amb.estoque is not None %}{{ amb.estoque|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div><div class="kpi-nota">resultado preliminar</div></div></div></div></section>
+  <section class="painel"><div class="painel-cab"><h2>Seu acompanhamento</h2><a class="btn btn-texto btn-p" href="{% url 'monitoramento:alertas' %}">Ver tudo {% icone 'seta' %}</a></div><div class="painel-corpo sem-pad">{% for a in alertas_recentes %}<a class="item" href="{% url 'monitoramento:alerta' a.pk %}"><div style="display:flex;justify-content:space-between;gap:8px">{% selo a.prioridade a.get_prioridade_display %}<small class="mudo">{{ a.data|date:"d/m/Y" }}</small></div><strong>{{ a.titulo }}</strong><small>{{ a.propriedade }} · {{ a.get_tipo_display }}</small></a>{% empty %}{% vazio "Nenhuma ocorrência ativa" "Quando houver atualizações de monitoramento, elas aparecerão aqui." "check" %}{% endfor %}</div></section>
+</div>
+<section id="etapas-externas" class="aviso aviso-neutro mt-g">{% icone 'info' %}<p><strong>Fora deste MVP:</strong> projeto coletivo, auditoria, certificação, emissão e comercialização de créditos. Quando essas etapas forem necessárias, entidades independentes e as partes contratantes conduzem o processo.</p></section>
+{% endblock %}
