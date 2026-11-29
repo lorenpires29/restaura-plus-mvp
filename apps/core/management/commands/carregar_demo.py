@@ -86,7 +86,7 @@ class Command(BaseCommand):
             self._mercado()
             self._notificacoes()
         self.stdout.write(self.style.SUCCESS("Base de demonstração carregada."))
-        self.stdout.write("Usuários (senha para todos: %s): admin, investidor, investidor2, agricultor, agricultor2, tecnico, tecnico2" % SENHA)
+        self.stdout.write("Acesso público da demonstração: agricultor (senha: %s)" % SENHA)
 
     # ------------------------------------------------------------------ usuários
     def _usuario(self, username, nome, sobrenome, perfil, **extra):
