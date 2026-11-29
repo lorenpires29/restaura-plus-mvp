@@ -14,11 +14,9 @@ from .listagem import filtrar, paginar
 from .models import Documento, HistoricoAlteracao, Notificacao, Perfil, Usuario
 
 CONTAS_DEMO = [
-    {"usuario": "admin", "nome": "Ana Ribeiro", "perfil": "Administradora da plataforma", "iniciais": "AR"},
-    {"usuario": "investidor", "nome": "Carla Menezes · Fundação Vereda Viva", "perfil": "Instituição financiadora", "iniciais": "CM"},
-    {"usuario": "agricultor", "nome": "José Aparecido Moraes", "perfil": "Agricultor · Chapada dos Guimarães", "iniciais": "JM"},
-    {"usuario": "tecnico", "nome": "Marina Kato", "perfil": "Técnica ambiental", "iniciais": "MK"},
+    {"usuario": "agricultor", "nome": "José Aparecido Moraes", "perfil": "Produtor rural · Chapada dos Guimarães", "iniciais": "JM"},
 ]
+
 SENHA_DEMO = "restaura2026"
 
 
