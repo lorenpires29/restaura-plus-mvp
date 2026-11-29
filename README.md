@@ -1,5 +1,15 @@
 # Restaura+ · MVP v2
 
+## Demonstração online
+
+Acesse a versão demonstrativa hospedada no Render: **[https://restaura-plus-demo.onrender.com](https://restaura-plus-demo.onrender.com)**.
+
+- Ambiente: demonstração com dados fictícios.
+- Usuário produtor: `agricultor`
+- Senha: `restaura2026`
+- Observação: no plano gratuito, o primeiro acesso após período de inatividade pode levar alguns instantes para iniciar.
+
+
 MVP de entrada para produtores em projetos de restauração produtiva, criado para o Hackathon de Clima Cuiabá 2026 (Desafio 03 – Finanças verdes).
 
 Nesta primeira versão, o produtor concentra em um só lugar o cadastro da propriedade, documentos, diagnóstico preliminar e acompanhamento. A organização de projetos coletivos vem depois; certificação e créditos não fazem parte do escopo do MVP.
