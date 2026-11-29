@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block conteudo %}
+<div class="painel" style="max-width:560px;margin:40px auto">
+  <div class="vazio"><div class="ico-vazio">{% icone 'cadeado' %}</div><h3>{{ codigo }} · {{ titulo }}</h3><p>{{ texto }}</p><a class="btn btn-primario" href="{% url 'core:inicio' %}">Voltar ao painel</a></div>
+</div>
+{% endblock %}

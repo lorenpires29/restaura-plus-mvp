@@ -1,0 +1,61 @@
+{% load static restaura %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Restaura+</title>
+  <link rel="icon" href="{% static 'img/simbolo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+<div class="login">
+  <section class="login-arte">
+    <div class="marca" style="padding:0;border:0;height:auto">
+      <img class="marca-simbolo" src="{% static 'img/simbolo.svg' %}" alt=""><span>Restaura+<small>Restauração produtiva · Mato Grosso</small></span>
+    </div>
+    <div>
+      <h1>Financiar a restauração, <em>acompanhar o resultado</em> e preparar o carbono com rastreabilidade.</h1>
+      <p style="margin-top:16px">Plataforma que conecta pequenos agricultores, instituições financiadoras e o mercado de carbono: cada real aplicado e cada hectare restaurado com origem e evidência.</p>
+      <div class="login-fluxo">
+        <span>Investimento</span><span class="seta">→</span><span>Restauração</span><span class="seta">→</span><span>Monitoramento</span><span class="seta">→</span><span>Verificação</span><span class="seta">→</span><span>Créditos certificados</span><span class="seta">→</span><span>Comercialização</span><span class="seta">→</span><span>Distribuição</span><span class="seta">→</span><span>Reinvestimento</span>
+      </div>
+    </div>
+    <p style="font-size:12px;margin:0;color:#7fa08c">Hackathon de Clima Cuiabá 2026 · Desafio 03 · Finanças verdes</p>
+  </section>
+
+  <section class="login-form">
+    <h2>Entrar na plataforma</h2>
+    <p class="mudo">Acesso por perfil: administrador, agricultor, instituição ou técnico.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="erros-gerais" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+      <div class="campo"><label for="id_username">Usuário</label>{{ form.username }}</div>
+      <div class="campo"><label for="id_password">Senha</label>{{ form.password }}</div>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primario" type="submit" style="width:100%;justify-content:center;height:40px">Entrar</button>
+    </form>
+
+    {% if contas_demo %}
+    <div class="contas-demo" aria-label="Contas de demonstração">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-size:12.5px">Contas de demonstração</strong><span class="selo-demo">Demonstração</span>
+      </div>
+      {% for c in contas_demo %}
+      <button type="button" data-usuario="{{ c.usuario }}"><span class="avatar">{{ c.iniciais }}</span><span><strong>{{ c.nome }}</strong><small>{{ c.perfil }} · usuário <code>{{ c.usuario }}</code></small></span></button>
+      {% endfor %}
+      <div style="padding:8px 14px;font-size:11.5px;color:var(--mudo);border-top:1px solid var(--borda)">Senha de todas: <code>{{ senha_demo }}</code>. Clique em uma conta para preencher.</div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+<script>
+document.querySelectorAll(".contas-demo button[data-usuario]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.getElementById("id_username").value = b.dataset.usuario;
+    document.getElementById("id_password").value = "{{ senha_demo|escapejs }}";
+    document.getElementById("id_password").form.submit();
+  });
+});
+</script>
+</body>
+</html>

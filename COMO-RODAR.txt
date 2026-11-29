@@ -1,0 +1,28 @@
+RESTAURA+ · MVP (Hackathon de Clima Cuiaba 2026)
+
+Precisa: Python 3.11 ou mais novo (https://www.python.org/downloads/ - no Windows marque "Add Python to PATH").
+
+1. Descompacte a pasta e abra um terminal dentro dela.
+2. Rode, um comando por vez:
+
+   python -m venv .venv
+   .venv\Scripts\activate          (Windows)
+   source .venv/bin/activate        (Mac/Linux)
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py carregar_demo
+   python manage.py runserver
+
+3. Abra http://127.0.0.1:8000 no navegador.
+
+Contas (senha de todas: restaura2026):
+   admin       - administradora
+   investidor  - instituicao financiadora
+   agricultor  - agricultor
+   tecnico     - tecnica ambiental
+
+Roteiro da apresentacao: docs/ROTEIRO-DEMO.md
+Mais detalhes: README.md
+
+Para zerar os dados da demonstracao a qualquer momento: python manage.py carregar_demo
+Todos os dados sao ficticios (selo DEMONSTRACAO).

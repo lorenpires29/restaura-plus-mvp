@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Instituições{% endblock %}{% block titulo_topo %}Instituições financiadoras{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 04 · Financiadores</div><h1>Instituições</h1><p class="sub">Empresas, bancos, fundações, investidores e organizações apoiadoras, com o histórico de aportes de cada uma.</p></div>
+  <div class="acoes"><a class="btn btn-primario" href="{% url 'financiamento:instituicao_nova' %}">{% icone 'mais' %}Nova instituição</a></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar instituição ou responsável"></div>
+    <select name="tipo"><option value="">Todos os tipos</option>{% for v, r in tipos %}<option value="{{ v }}" {% if filtros_ativos.tipo == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} instituição(ões)</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Instituição</th><th>Tipo</th><th>Responsável</th><th>Contato</th><th class="direita">Projetos apoiados</th><th class="direita">Aportes</th><th class="direita">Total investido</th></tr></thead>
+    <tbody>{% for i in objetos %}
+      <tr><td class="principal-cel"><a href="{% url 'financiamento:instituicao' i.pk %}">{{ i.nome }}</a> {% demo i %}</td><td>{{ i.get_tipo_display }}</td><td>{{ i.responsavel }}</td><td class="mudo">{{ i.email|default:i.telefone|default:"—" }}</td>
+      <td class="direita num">{{ i.projetos_n }}</td><td class="direita num">{{ i.n }}</td><td class="direita num">{{ i.total|default:0|brl }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% url 'financiamento:instituicao_nova' as u_n %}{% vazio "Nenhuma instituição" "" "instituicao" u_n "Nova instituição" %}{% endif %}
+</div>
+{% endblock %}

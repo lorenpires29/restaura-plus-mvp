@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Usuários{% endblock %}{% block titulo_topo %}Usuários{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Gestão</div><h1>Usuários e perfis</h1><p class="sub">Cada perfil acessa só o que lhe cabe. O recorte é aplicado no servidor em todas as consultas.</p></div>
+  <div class="acoes"><a class="btn btn-primario" href="{% url 'core:usuario_novo' %}">{% icone 'mais' %}Novo usuário</a></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome, usuário ou e-mail"></div>
+    <select name="perfil"><option value="">Todos os perfis</option>{% for v, r in perfis %}<option value="{{ v }}" {% if filtros_ativos.perfil == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} usuário{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Nome</th><th>Perfil</th><th>Vínculo</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead>
+    <tbody>{% for u in objetos %}
+      <tr>
+        <td class="principal-cel">{{ u }}<small>{{ u.username }}{% if u.email %} · {{ u.email }}{% endif %}</small></td>
+        <td>{{ u.get_perfil_display }}</td>
+        <td>{% if u.instituicao %}{{ u.instituicao }}{% elif u.agricultor %}{{ u.agricultor }}{% elif u.e_tecnico %}{{ u.propriedades_atribuidas.count }} propriedade(s){% else %}—{% endif %}</td>
+        <td class="mudo">{{ u.last_login|date:"d/m/Y H:i"|default:"nunca" }}</td>
+        <td>{% if u.is_active %}{% selo 'APROVADO' 'Ativo' %}{% else %}{% selo 'CANCELADO' 'Inativo' %}{% endif %}</td>
+        <td class="direita"><a class="btn btn-p" href="{% url 'core:usuario_editar' u.pk %}">{% icone 'editar' %}Editar</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum usuário encontrado" "Ajuste a busca ou os filtros." "usuarios" %}{% endif %}
+</div>
+{% endblock %}

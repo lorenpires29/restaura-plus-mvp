@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Propriedades{% endblock %}{% block titulo_topo %}Propriedades{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 01 · Cadastro e gestão</div><h1>{% if request.user.e_agricultor %}Minhas propriedades{% elif request.user.e_tecnico %}Propriedades atribuídas{% else %}Propriedades{% endif %}</h1>
+  <p class="sub">{% if request.user.e_investidor %}Propriedades dos projetos publicados ou apoiados pela sua instituição. Dados pessoais dos agricultores não são exibidos.{% else %}Cadastro georreferenciado, diagnóstico, plano de restauração e acompanhamento de cada área.{% endif %}</p></div>
+  {% if request.user.e_admin %}<div class="acoes"><a class="btn" href="{% url 'propriedades:agricultores' %}">{% icone 'agricultor' %}Agricultores</a><a class="btn btn-primario" href="{% url 'propriedades:nova' %}">{% icone 'mais' %}Nova propriedade</a></div>{% endif %}
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar por nome, município, responsável ou CAR"></div>
+    <select name="status"><option value="">Todos os status</option>{% for v, r in status_opcoes %}<option value="{{ v }}" {% if filtros_ativos.status == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="municipio"><option value="">Todos os municípios</option>{% for m in municipios %}<option value="{{ m }}" {% if filtros_ativos.municipio == m %}selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+    {% if q or filtros_ativos %}<a class="btn btn-texto btn-p" href="{% url 'propriedades:lista' %}">Limpar</a>{% endif %}
+    <span class="total">{{ total }} propriedade{{ total|pluralize }} · {{ totais.total|num }} ha · {{ totais.rest|num:1 }} ha para restauração</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Propriedade</th><th>Município</th><th>Bioma</th><th class="direita">Área total</th><th class="direita">Restauração</th><th style="min-width:140px">Composição</th><th>Status</th></tr></thead>
+    <tbody>{% for p in objetos %}
+      <tr>
+        <td class="principal-cel"><a href="{% url 'propriedades:detalhe' p.pk %}">{{ p.nome }}</a> {% demo p %}<small>{{ p.agricultor.nome }}</small></td>
+        <td>{{ p.municipio }}/{{ p.uf }}</td>
+        <td>{{ p.get_bioma_display }}</td>
+        <td class="direita num">{{ p.area_total_ha|num }} ha</td>
+        <td class="direita num">{{ p.area_restauracao_ha|num:1 }} ha</td>
+        <td><div class="composicao" title="Vegetação {{ p.area_vegetacao_ha }} ha · Degradada {{ p.area_degradada_ha }} ha">
+          <span class="cor-veg" style="width:{{ p.area_vegetacao_ha|percentual_de:p.area_total_ha }}%"></span><span class="cor-deg" style="width:{{ p.area_degradada_ha|percentual_de:p.area_total_ha }}%"></span><span class="cor-out" style="width:{{ p.area_outros_usos_ha|percentual_de:p.area_total_ha }}%"></span></div></td>
+        <td>{% selo p.status p.get_status_display %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  <div class="legenda" style="padding:0 14px 12px"><span><i class="cor-veg"></i>Vegetação nativa</span><span><i class="cor-deg"></i>Área degradada</span><span><i class="cor-out"></i>Outros usos</span></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}
+    {% if q or filtros_ativos %}{% vazio "Nenhuma propriedade encontrada" "Ajuste a busca ou limpe os filtros." "busca" %}
+    {% elif request.user.e_admin %}{% url 'propriedades:nova' as u_nova %}{% vazio "Nenhuma propriedade cadastrada" "Cadastre a primeira propriedade com sua delimitação no mapa." "propriedade" u_nova "Nova propriedade" %}
+    {% else %}{% vazio "Nenhuma propriedade disponível" "Quando uma propriedade for vinculada ao seu acesso, ela aparece aqui." "propriedade" %}{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% load static restaura %}<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Painel{% endblock %} · Restaura+</title>
+  <link rel="icon" href="{% static 'img/simbolo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <a class="marca" href="{% url 'core:inicio' %}">
+      <img class="marca-simbolo" src="{% static 'img/simbolo.svg' %}" alt="">
+      <span>Restaura+<small>Restauração produtiva · MT</small></span>
+    </a>
+    <nav class="nav">
+      {% with u=request.user %}
+      <a class="{% ativo 'core:inicio' True %}" href="{% url 'core:inicio' %}" title="Painel">{% icone 'painel' %}<span>Painel</span></a>
+
+      <div class="nav-grupo">
+        <div class="nav-titulo">Propriedades</div>
+        <a class="{% ativo 'propriedades:lista' True %}" href="{% url 'propriedades:lista' %}" title="Propriedades">{% icone 'propriedade' %}<span>{% if u.e_agricultor %}Minhas propriedades{% elif u.e_tecnico %}Propriedades atribuídas{% else %}Propriedades{% endif %}</span></a>
+        {% if u.e_admin %}<a class="{% ativo 'propriedades:agricultores' %}" href="{% url 'propriedades:agricultores' %}" title="Agricultores">{% icone 'agricultor' %}<span>Agricultores</span></a>{% endif %}
+      </div>
+
+      {% if not u.e_investidor %}
+      <div class="nav-grupo">
+        <div class="nav-titulo">Monitoramento</div>
+        <a class="{% ativo 'monitoramento:mapa' %}" href="{% url 'monitoramento:mapa' %}" title="Mapa de monitoramento">{% icone 'satelite' %}<span>Mapa e vegetação</span></a>
+        <a class="{% ativo 'monitoramento:alertas' %}" href="{% url 'monitoramento:alertas' %}" title="Alertas">{% icone 'alerta' %}<span>Alertas e ocorrências</span></a>
+        <a class="{% ativo 'monitoramento:visitas' %}" href="{% url 'monitoramento:visitas' %}" title="Visitas técnicas">{% icone 'vistoria' %}<span>Visitas técnicas</span></a>
+      </div>
+      {% endif %}
+
+      <div class="nav-grupo">
+        <div class="nav-titulo">Carbono</div>
+        <a class="{% ativo 'carbono:painel' True %}" href="{% url 'carbono:painel' %}" title="Painel de carbono">{% icone 'carbono' %}<span>Impacto e carbono</span></a>
+        {% if not u.e_investidor %}
+        <a class="{% ativo 'carbono:plantios' %}" href="{% url 'carbono:plantios' %}" title="Plantios">{% icone 'folha' %}<span>Plantios</span></a>
+        <a class="{% ativo 'carbono:inventarios' %}" href="{% url 'carbono:inventarios' %}" title="Inventários">{% icone 'regua' %}<span>Inventários de campo</span></a>
+        {% endif %}
+        {% if u.e_admin or u.e_tecnico %}
+        <a class="{% ativo 'carbono:especies' %}" href="{% url 'carbono:especies' %}" title="Espécies">{% icone 'arvore' %}<span>Espécies</span></a>
+        {% endif %}
+        <a class="{% ativo 'carbono:metodologias' %}" href="{% url 'carbono:metodologias' %}" title="Metodologia">{% icone 'info' %}<span>Metodologia</span></a>
+      </div>
+
+      <div class="nav-grupo">
+        <div class="nav-titulo">Financiamento</div>
+        <a class="{% ativo 'financiamento:projetos' %}" href="{% url 'financiamento:projetos' %}" title="Projetos">{% icone 'financiamento' %}<span>{% if u.e_investidor %}Oportunidades{% else %}Projetos de restauração{% endif %}</span></a>
+        <a class="{% ativo 'financiamento:transparencia' %}" href="{% url 'financiamento:transparencia' %}" title="Transparência">{% icone 'transparencia' %}<span>{% if u.e_investidor %}Meus aportes{% else %}Transparência financeira{% endif %}</span></a>
+        {% if u.e_admin %}<a class="{% ativo 'financiamento:instituicoes' %}" href="{% url 'financiamento:instituicoes' %}" title="Instituições">{% icone 'instituicao' %}<span>Instituições</span></a>{% endif %}
+      </div>
+
+      <div class="nav-grupo">
+        <div class="nav-titulo">Mercado de carbono</div>
+        <a class="{% ativo 'mercado:projetos' %}" href="{% url 'mercado:projetos' %}" title="Projetos de carbono">{% icone 'certificado' %}<span>Certificação</span></a>
+        <a class="{% ativo 'mercado:creditos' %}" href="{% url 'mercado:creditos' %}" title="Créditos">{% icone 'mercado' %}<span>Créditos e transações</span></a>
+        {% if u.e_admin %}<a class="{% ativo 'mercado:auditoras' %}" href="{% url 'mercado:auditoras' %}" title="Auditoras e padrões">{% icone 'auditoria' %}<span>Auditoras e padrões</span></a>{% endif %}
+      </div>
+
+      <div class="nav-grupo">
+        <div class="nav-titulo">Gestão</div>
+        <a class="{% ativo 'relatorios:inicio' %}" href="{% url 'relatorios:inicio' %}" title="Relatórios">{% icone 'relatorio' %}<span>Relatórios PDF</span></a>
+        {% if u.e_admin %}
+        <a class="{% ativo 'core:usuarios' %}" href="{% url 'core:usuarios' %}" title="Usuários">{% icone 'usuarios' %}<span>Usuários</span></a>
+        <a class="{% ativo 'core:historico' %}" href="{% url 'core:historico' %}" title="Histórico">{% icone 'historico' %}<span>Histórico de alterações</span></a>
+        {% endif %}
+        <a class="{% ativo 'core:integracoes' %}" href="{% url 'core:integracoes' %}" title="Integrações e dados">{% icone 'integracao' %}<span>Integrações e dados</span></a>
+      </div>
+      {% endwith %}
+    </nav>
+    <div class="sidebar-rodape">Hackathon de Clima Cuiabá 2026<br>Desafio 03 · Finanças verdes</div>
+  </aside>
+  <div class="sombra-movel"></div>
+
+  <div class="principal">
+    <header class="topo">
+      <button class="btn-icone" data-recolher aria-label="Recolher ou abrir menu">{% icone 'menu' %}</button>
+      <div class="topo-titulo">{% block trilha_topo %}<strong>{% block titulo_topo %}Painel{% endblock %}</strong>{% endblock %}</div>
+
+      <div class="menu-suspenso">
+        <button class="btn-icone" data-suspenso="sus-notif" aria-label="Notificações">{% icone 'sino' %}{% if notificacoes_nao_lidas %}<span class="contador">{{ notificacoes_nao_lidas }}</span>{% endif %}</button>
+        <div class="suspenso" id="sus-notif">
+          <div class="suspenso-cab">Notificações
+            {% if notificacoes_nao_lidas %}<form method="post" action="{% url 'core:notificacoes_lidas' %}">{% csrf_token %}<button class="btn btn-texto btn-p" type="submit" data-livre>Marcar como lidas</button></form>{% endif %}
+          </div>
+          {% for n in notificacoes_recentes %}
+            <a class="item {% if not n.lida %}nao-lida{% endif %}" href="{% url 'core:notificacao' n.pk %}">{{ n.titulo }}<small>{{ n.texto|truncatechars:90 }} · {{ n.criada_em|timesince }} atrás</small></a>
+          {% empty %}
+            <div class="item mudo">Nenhuma notificação por enquanto.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="menu-suspenso">
+        <button class="perfil-botao" data-suspenso="sus-perfil">
+          <span class="avatar">{{ request.user.iniciais }}</span>
+          <span class="nome">{{ request.user }}<small>{{ request.user.get_perfil_display }}{% if request.user.instituicao %} · {{ request.user.instituicao }}{% endif %}</small></span>
+        </button>
+        <div class="suspenso estreito" id="sus-perfil">
+          <div class="item"><strong>{{ request.user }}</strong><small>{{ request.user.username }} · {{ request.user.get_perfil_display }}</small></div>
+          <form method="post" action="{% url 'core:logout' %}">{% csrf_token %}
+            <button class="item" style="width:100%;text-align:left;border:0;background:none;cursor:pointer;font:inherit;display:flex;gap:8px;align-items:center" type="submit" data-livre>{% icone 'sair' %} Sair</button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    {% if MODO_DEMONSTRACAO %}
+    <div class="faixa-demo">{% icone 'info' %}<span><strong>AMBIENTE DE DEMONSTRAÇÃO.</strong> Pessoas, propriedades, valores e leituras marcados como <span class="selo-demo">Demonstração</span> são fictícios e não representam casos reais.</span></div>
+    {% endif %}
+
+    <main class="conteudo">
+      {% block conteudo %}{% endblock %}
+    </main>
+    <footer class="rodape">Restaura+ é uma ferramenta de gestão e registro. Não é certificadora, não intermedeia investimentos e não promete retorno financeiro. Validação e verificação de carbono cabem a entidades independentes.</footer>
+  </div>
+</div>
+
+<div class="toasts">
+  {% for m in messages %}
+  <div class="toast {% if m.tags == 'error' %}erro{% elif m.tags == 'warning' %}aviso{% endif %}" role="status">
+    {% if m.tags == 'error' %}{% icone 'alerta' %}{% else %}{% icone 'check' %}{% endif %}<span>{{ m }}</span><button aria-label="Fechar">×</button>
+  </div>
+  {% endfor %}
+</div>
+
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/mapas.js' %}"></script>
+<script src="{% static 'js/graficos.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

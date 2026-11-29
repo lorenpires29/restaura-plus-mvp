@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Inventários de campo{% endblock %}{% block titulo_topo %}Inventários de campo{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Mensuração</div><h1>Inventários de campo</h1><p class="sub">Parcelas medidas com diâmetro (DAP) e altura de cada árvore. São a base da estimativa preliminar de carbono.</p></div>
+  {% if request.user.e_admin or request.user.e_tecnico %}<div class="acoes"><a class="btn btn-primario" href="{% url 'carbono:inventario_novo' %}">{% icone 'mais' %}Novo inventário</a></div>{% endif %}
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar propriedade"></div>
+    <select name="propriedade"><option value="">Todas as propriedades</option>{% for p in propriedades %}<option value="{{ p.pk }}" {% if filtros_ativos.propriedade == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} inventário{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Data</th><th>Propriedade</th><th>Responsável</th><th class="direita">Parcelas</th><th class="direita">Árvores</th><th class="direita">Amostrado</th><th class="direita">Representado</th><th>Metodologia</th></tr></thead>
+    <tbody>{% for i in objetos %}
+      <tr><td class="num"><a href="{% url 'carbono:inventario' i.pk %}">{{ i.data|date:"d/m/Y" }}</a></td><td class="principal-cel">{{ i.propriedade }} {% demo i %}</td><td>{{ i.responsavel|default:"—" }}</td>
+      <td class="direita num">{{ i.numero_parcelas }}</td><td class="direita num">{{ i.n }}</td><td class="direita num">{{ i.area_amostrada_ha|num:2 }} ha</td><td class="direita num">{{ i.area_representada_ha|num:1 }} ha</td><td>{{ i.metodologia.codigo }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum inventário" "Inventários são registrados pelos técnicos nas propriedades atribuídas." "regua" %}{% endif %}
+</div>
+{% endblock %}

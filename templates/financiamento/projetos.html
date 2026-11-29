@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{% if request.user.e_investidor %}Oportunidades{% else %}Projetos de restauração{% endif %}{% endblock %}
+{% block titulo_topo %}{% if request.user.e_investidor %}Oportunidades de apoio{% else %}Projetos de restauração{% endif %}{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 04 · Financiamento e restauração produtiva</div>
+  <h1>{% if request.user.e_investidor %}Oportunidades de apoio{% else %}Projetos de restauração{% endif %}</h1>
+  <p class="sub">{% if request.user.e_investidor %}Projetos publicados que buscam apoio para restaurar áreas degradadas. Cada aporte fica registrado com finalidade e aplicação rastreável.{% else %}Projetos que agrupam propriedades, com valor solicitado, plano de aplicação, aportes e prestação de contas.{% endif %}</p></div>
+  <div class="acoes">{% if request.user.e_admin %}<a class="btn btn-primario" href="{% url 'financiamento:projeto_novo' %}">{% icone 'mais' %}Novo projeto</a>{% endif %}</div>
+</div>
+<div class="kpis mb">
+  <div class="kpi"><div class="kpi-rotulo">Projetos</div><div class="kpi-valor">{{ total }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Valor solicitado</div><div class="kpi-valor">{{ resumo.solicitado|brl_curto }}</div></div>
+  <div class="kpi destaque"><div class="kpi-rotulo">Captado</div><div class="kpi-valor">{{ resumo.captado|brl_curto }}</div></div>
+</div>
+<form class="filtros painel" method="get" style="margin-bottom:16px">
+  <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar projeto ou município"></div>
+  <select name="status"><option value="">Todos os status</option>{% for v, r in status_opcoes %}<option value="{{ v }}" {% if filtros_ativos.status == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+  <span class="total">{{ total }} projeto{{ total|pluralize }}</span>
+</form>
+{% if objetos %}
+<div class="lista-projetos">
+  {% for pr in objetos %}
+  <article class="projeto">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+      <h3><a href="{% url 'financiamento:projeto' pr.pk %}">{{ pr.nome }}</a></h3>
+      {% selo pr.status pr.get_status_display %}
+    </div>
+    <p class="mudo" style="margin:0;font-size:13px">{{ pr.resumo }}</p>
+    <div class="meta">
+      <span>{% icone 'pin' %}{% for p in pr.propriedades.all %}{{ p.municipio }}{% if not forloop.last %}, {% endif %}{% empty %}sem propriedade{% endfor %}</span>
+      <span>{% icone 'propriedade' %}{{ pr.propriedades.count }} propriedade{{ pr.propriedades.count|pluralize }}</span>
+      <span>{% icone 'folha' %}meta {{ pr.meta_area_ha|num:0 }} ha</span>
+      <span>{% icone 'calendario' %}até {{ pr.prazo|date:"m/Y" }}</span>
+    </div>
+    <div>
+      <div class="barra"><span style="width:{{ pr.percentual_captado }}%"></span></div>
+      <div class="valores" style="margin-top:8px">
+        <div><span class="mudo">Captado</span><strong>{{ pr.valor_captado|brl_curto }}</strong></div>
+        <div class="centro"><span class="mudo">Pendente</span><strong>{{ pr.valor_pendente|brl_curto }}</strong></div>
+        <div class="direita"><span class="mudo">Solicitado</span><strong>{{ pr.valor_solicitado|brl_curto }}</strong></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:auto;align-items:center">
+      <a class="btn btn-p" href="{% url 'financiamento:projeto' pr.pk %}">Ver projeto {% icone 'seta' %}</a>
+      {% if request.user.e_investidor and pr.publicado and pr.status == 'CAPTANDO' or request.user.e_investidor and pr.publicado and pr.status == 'EM_EXECUCAO' %}<a class="btn btn-destaque btn-p" href="{% url 'financiamento:projeto' pr.pk %}?aportar=1">{% icone 'aporte' %}Registrar aporte</a>{% endif %}
+      {% if not pr.publicado and request.user.e_admin %}<span class="mudo pequeno">não publicado</span>{% endif %}
+      {% demo pr %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="painel mt">{% include "core/_paginacao.html" %}</div>
+{% else %}
+<div class="painel">{% if request.user.e_admin %}{% url 'financiamento:projeto_novo' as u_n %}{% vazio "Nenhum projeto" "Crie um projeto, vincule propriedades e publique como oportunidade." "financiamento" u_n "Novo projeto" %}{% else %}{% vazio "Nenhuma oportunidade no momento" "Quando houver projetos publicados, eles aparecem aqui." "financiamento" %}{% endif %}</div>
+{% endif %}
+{% endblock %}

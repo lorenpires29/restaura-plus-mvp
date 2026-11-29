@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Créditos e transações{% endblock %}{% block titulo_topo %}Créditos e transações{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 05 · Registro de créditos</div><h1>Créditos e transações</h1>
+  <p class="sub">Somente créditos verificados por entidade independente e emitidos em registro oficial aparecem aqui. Estimativas da plataforma nunca entram nesta tela.</p></div>
+</div>
+<div class="quadro-natureza">
+  <div>{% natureza 'VERIFICADO' %}<div class="valor">{{ total_verificado|num:0 }} <small>tCO₂e</small></div><p>Em relatórios de verificação aprovados.</p></div>
+  <div>{% natureza 'EMITIDO' %}<div class="valor">{{ total_emitido|num }} <small>créditos</small></div><p>Emitidos em registro oficial.</p></div>
+  <div>{% natureza 'COMERCIALIZADO' %}<div class="valor">{{ total_comercializado|num }} <small>créditos</small></div><p>Vendidos, transferidos ou aposentados.</p></div>
+  <div><span class="natureza natureza-verificado">Receita distribuída</span><div class="valor">{{ distribuido|brl_curto }}</div><p>Repasses registrados.</p></div>
+</div>
+
+<div class="painel mt-g">
+  <div class="painel-cab"><h2>Verificações</h2></div>
+  {% if verificacoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Projeto</th><th>Entidade</th><th>Período</th><th>Resultado</th><th class="direita">Verificado</th></tr></thead>
+  <tbody>{% for v in verificacoes %}<tr><td class="principal-cel"><a href="{% url 'mercado:projeto' v.projeto.pk %}?aba=auditorias">{{ v.projeto }}</a></td><td>{{ v.entidade }}</td><td class="num">{{ v.periodo_inicio|date:"m/Y"|default:"—" }}–{{ v.periodo_fim|date:"m/Y"|default:"—" }}</td><td>{% selo v.resultado v.get_resultado_display %}</td><td class="direita num">{{ v.quantidade_verificada_tco2e|num:0 }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhuma verificação registrada" "Os projetos atuais ainda estão em preparação documental." "auditoria" %}{% endif %}
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Emissões</h2></div>
+  {% if emissoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Projeto</th><th>Registro</th><th>Data</th><th>Faixa serial</th><th class="direita">Créditos</th><th class="direita">Saldo</th></tr></thead>
+  <tbody>{% for e in emissoes %}<tr><td class="principal-cel"><a href="{% url 'mercado:projeto' e.projeto.pk %}?aba=creditos">{{ e.projeto }}</a></td><td>{{ e.registro }}</td><td class="num">{{ e.data_emissao|date:"d/m/Y" }}</td><td class="mudo pequeno">{{ e.identificador_serial }}</td><td class="direita num">{{ e.quantidade|num }}</td><td class="direita num">{{ e.saldo|num }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhum crédito emitido" "Nenhum projeto chegou à emissão oficial. A plataforma não cria créditos: ela registra emissões comprovadas pelo registro do padrão." "certificado" %}{% endif %}
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Transações</h2></div>
+  {% if transacoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Projeto</th><th>Data</th><th>Tipo</th><th>Contraparte</th><th class="direita">Créditos</th><th class="direita">Total</th></tr></thead>
+  <tbody>{% for t in transacoes %}<tr><td class="principal-cel">{{ t.emissao.projeto }}</td><td class="num">{{ t.data|date:"d/m/Y" }}</td><td>{{ t.get_tipo_display }}</td><td>{{ t.contraparte }}</td><td class="direita num">{{ t.quantidade|num }}</td><td class="direita num">{{ t.valor_total|brl }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhuma transação" "" "mercado" %}{% endif %}
+</div>
+{% endblock %}

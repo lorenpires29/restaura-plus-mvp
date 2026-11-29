@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Integrações e dados{% endblock %}{% block titulo_topo %}Integrações e origem dos dados{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Transparência técnica</div><h1>Integrações e origem dos dados</h1>
+  <p class="sub">O que está ligado de verdade, o que depende de credencial e como cada dado é classificado. Nenhuma integração é simulada: sem configuração, a tela informa que ela não está ativa.</p></div>
+</div>
+<div class="painel">
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Integração</th><th>Para que serve</th><th>Credencial</th><th>Situação</th><th>Código</th></tr></thead>
+    <tbody>{% for i in integracoes %}
+      <tr>
+        <td class="principal-cel">{{ i.nome }}</td>
+        <td>{{ i.uso }}</td>
+        <td>{{ i.credencial }}</td>
+        <td style="min-width:240px">{% if i.estado == 'ativo' %}{% selo 'APROVADO' 'Ativa' %}{% elif i.estado == 'configurado' %}{% selo 'APROVADA' 'Configurada' %}{% elif i.estado == 'manual' %}{% selo 'NAO_APLICAVEL' 'Registro manual' %}{% else %}{% selo 'PENDENTE' 'Não configurada' %}{% endif %}<div class="mudo pequeno" style="margin-top:4px">{{ i.texto }}</div></td>
+        <td><code>{{ i.codigo }}</code></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="secao-titulo"><h2>Como cada dado é classificado</h2></div>
+<div class="grade g-2">
+  <div class="painel"><div class="painel-cab"><h2>Origem</h2></div><div class="painel-corpo">
+    <ul class="requisitos">
+      <li><span class="selo-demo">Demonstração</span><span>Dado fictício criado para a apresentação. Nenhuma propriedade, pessoa ou valor é real.</span></li>
+      <li>{% selo 'APROVADA' 'Sentinel-2' %}<span>Leitura obtida por consulta real ao Copernicus, com identificador da consulta. Hoje: nenhuma (sem credencial).</span></li>
+      <li>{% selo 'EM_ANALISE' 'INPE' %}<span>Foco de calor importado do INPE. Sempre tratado como <em>possível</em> foco, nunca como incêndio confirmado.</span></li>
+      <li>{% selo 'NEUTRO' 'Campo' %}<span>Vistoria, inventário ou relato registrado por técnico ou agricultor identificado.</span></li>
+    </ul>
+  </div></div>
+  <div class="painel"><div class="painel-cab"><h2>Natureza dos resultados de carbono</h2></div><div class="painel-corpo">
+    <ul class="requisitos">
+      <li>{% natureza 'ESTIMADO' %}<span>Calculado pela plataforma a partir do inventário de campo, com metodologia documentada. Não é crédito.</span></li>
+      <li>{% natureza 'VERIFICADO' %}<span>Quantidade que consta em relatório de verificação de entidade independente, anexado.</span></li>
+      <li>{% natureza 'EMITIDO' %}<span>Créditos emitidos em registro oficial, com extrato do registro anexado como evidência.</span></li>
+      <li>{% natureza 'COMERCIALIZADO' %}<span>Venda, transferência ou aposentadoria registrada com comprovante.</span></li>
+    </ul>
+    <p class="mudo pequeno" style="margin-top:8px">O NDVI mede o vigor da vegetação e não é usado para calcular carbono.</p>
+  </div></div>
+</div>
+{% endblock %}

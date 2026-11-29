@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Espécies{% endblock %}{% block titulo_topo %}Espécies{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Catálogo</div><h1>Espécies</h1><p class="sub">Espécies usadas nos planos e plantios. A densidade da madeira, com fonte, é obrigatória para entrar na estimativa alométrica.</p></div>
+  <div class="acoes"><a class="btn btn-primario" href="{% url 'carbono:especie_nova' %}">{% icone 'mais' %}Nova espécie</a></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar espécie ou uso"></div>
+    <select name="grupo"><option value="">Todos os grupos</option>{% for v, r in grupos %}<option value="{{ v }}" {% if filtros_ativos.grupo == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} espécie{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Espécie</th><th>Grupo</th><th>Uso produtivo</th><th class="direita">Densidade</th><th>Fonte da densidade</th><th class="direita">Mudas plantadas</th><th></th></tr></thead>
+    <tbody>{% for e in objetos %}
+      <tr><td class="principal-cel">{{ e.nome_popular }} {% demo e %}<small><em>{{ e.nome_cientifico }}</em>{% if not e.nativa %} · exótica{% endif %}</small></td><td>{{ e.get_grupo_display }}</td><td>{{ e.uso_produtivo|default:"—" }}</td>
+      <td class="direita num">{% if e.densidade_madeira %}{{ e.densidade_madeira|num:3 }} g/cm³{% else %}<span style="color:var(--aviso)">não informada</span>{% endif %}</td>
+      <td class="mudo pequeno">{{ e.fonte_densidade|default:"—" }}</td><td class="direita num">{{ e.plantadas|default:0|num }}</td>
+      <td class="direita"><a class="btn btn-p" href="{% url 'carbono:especie_editar' e.pk %}">{% icone 'editar' %}</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhuma espécie" "" "arvore" %}{% endif %}
+</div>
+{% endblock %}

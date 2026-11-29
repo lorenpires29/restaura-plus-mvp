@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Auditoras e padrões{% endblock %}{% block titulo_topo %}Auditoras e padrões{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 05 · Cadastros</div><h1>Entidades auditoras e padrões de certificação</h1><p class="sub">A plataforma não valida acreditações nem certifica projetos. Os cadastros abaixo servem para registrar com quem cada processo é conduzido.</p></div>
+</div>
+<div class="grade g-2">
+  <div class="painel">
+    <div class="painel-cab"><h2>Padrões de certificação</h2><a class="btn btn-p btn-primario" href="{% url 'mercado:padrao_novo' %}">{% icone 'mais' %}Novo</a></div>
+    <div class="painel-corpo sem-pad">{% for p in padroes %}
+      <div style="padding:14px 18px;border-bottom:1px solid var(--borda)">
+        <div style="display:flex;justify-content:space-between;gap:8px"><strong>{{ p.nome }}</strong><a class="btn btn-p" href="{% url 'mercado:padrao_editar' p.pk %}">{% icone 'editar' %}</a></div>
+        <div class="mudo pequeno">{{ p.organizacao }}{% if p.site %} · <a href="{{ p.site }}" target="_blank" rel="noopener">{{ p.site }}</a>{% endif %}</div>
+        <p class="pequeno" style="margin:6px 0 0">{{ p.descricao }}</p>
+        {% if p.observacoes %}<p class="pequeno" style="margin:6px 0 0;color:var(--aviso)">{{ p.observacoes }}</p>{% endif %}
+      </div>{% empty %}<div class="painel-corpo mudo">Nenhum padrão cadastrado.</div>{% endfor %}</div>
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Entidades auditoras</h2><a class="btn btn-p btn-primario" href="{% url 'mercado:auditora_nova' %}">{% icone 'mais' %}Nova</a></div>
+    <div class="painel-corpo sem-pad">{% for a in auditoras %}
+      <div style="padding:14px 18px;border-bottom:1px solid var(--borda)">
+        <div style="display:flex;justify-content:space-between;gap:8px"><strong>{{ a.nome }} {% demo a %}</strong><a class="btn btn-p" href="{% url 'mercado:auditora_editar' a.pk %}">{% icone 'editar' %}</a></div>
+        <p class="pequeno" style="margin:6px 0 0">{{ a.acreditacoes }}</p>
+        <div class="mudo pequeno">{{ a.contato }}</div>
+      </div>{% empty %}<div class="painel-corpo mudo">Nenhuma entidade cadastrada.</div>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

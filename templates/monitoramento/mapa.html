@@ -1,0 +1,81 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Monitoramento{% endblock %}{% block titulo_topo %}Monitoramento ambiental{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 02 · Monitoramento e prevenção de queimadas</div><h1>Painel geográfico</h1>
+  <p class="sub">{{ linhas|length }} propriedade{{ linhas|length|pluralize }} · {{ total_ha|num }} ha. Polígonos, uso do solo, índice de vegetação e alertas no mesmo mapa.</p></div>
+  <div class="acoes">
+    <a class="btn {% if colorir == 'status' %}btn-primario{% endif %}" href="?cor=status">Colorir por status</a>
+    <a class="btn {% if colorir == 'ndvi' %}btn-primario{% endif %}" href="?cor=ndvi">Colorir por NDVI</a>
+    <a class="btn" href="{% url 'monitoramento:alerta_novo' %}">{% icone 'alerta' %}Registrar ocorrência</a>
+  </div>
+</div>
+
+<div class="painel">
+  <div class="mapa-wrap"><div id="mapa-geral" class="mapa alto" style="border-radius:var(--raio) var(--raio) 0 0"></div>
+    <div class="mapa-aviso">{% if colorir == 'ndvi' %}<span style="display:inline-flex;gap:6px;align-items:center">NDVI <i style="width:80px;height:8px;display:inline-block;border-radius:4px;background:linear-gradient(90deg,#c69b5b,#d9d873,#8dbf59,#1f7338)"></i> 0 → 1</span> · {% endif %}Leituras e polígonos <span class="selo-demo">Demonstração</span></div>
+  </div>
+  <div class="painel-corpo" style="border-top:1px solid var(--borda)">
+    <div class="legenda" style="margin:0">
+      {% if colorir == 'ndvi' %}<span><i style="background:#c69b5b"></i>&lt; 0,2 solo exposto</span><span><i style="background:#d9d873"></i>0,2–0,4 vegetação esparsa</span><span><i style="background:#8dbf59"></i>0,4–0,6 vegetação moderada</span><span><i style="background:#1f7338"></i>&gt; 0,6 vegetação densa</span>
+      {% else %}<span><i style="background:#8d978f"></i>Cadastrada</span><span><i style="background:#a86b12"></i>Em análise</span><span><i style="background:#2a6478"></i>Aprovada</span><span><i style="background:#3f9262"></i>Em restauração</span><span><i style="background:#22603f"></i>Em monitoramento</span><span><i style="background:#b4382b"></i>Suspensa</span>{% endif %}
+      <span><i class="cor-rest"></i>Zona em restauração</span><span><i style="background:#b4382b;border-radius:50%"></i>Alerta ativo</span>
+    </div>
+  </div>
+</div>
+
+<div class="grade g-2-1 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Vegetação por propriedade</h2><span class="mudo">última leitura × anterior</span></div>
+    <div class="tabela-wrap"><table class="tabela">
+      <thead><tr><th>Propriedade</th><th>Última leitura</th><th class="direita">NDVI</th><th class="direita">Variação</th><th class="direita">Cobertura</th><th class="direita">Alertas</th><th></th></tr></thead>
+      <tbody>{% for l in linhas %}
+        <tr>
+          <td class="principal-cel"><a href="{% url 'propriedades:detalhe' l.p.pk %}?aba=monitoramento">{{ l.p.nome }}</a><small>{{ l.p.municipio }}</small></td>
+          <td>{% if l.ultima %}{{ l.ultima.data|date:"d/m/Y" }} {% if l.ultima.demonstrativo %}<span class="selo-demo">Demo</span>{% else %}<span class="mudo pequeno">{{ l.ultima.get_fonte_display }}</span>{% endif %}{% else %}<span class="mudo">sem leitura</span>{% endif %}</td>
+          <td class="direita num">{% if l.ultima %}{{ l.ultima.ndvi_medio|num:2 }}{% else %}—{% endif %}</td>
+          <td class="direita num">{% if l.variacao is not None %}<span class="{% if l.variacao >= 0 %}variacao-pos{% else %}variacao-neg{% endif %}">{% if l.variacao >= 0 %}+{% endif %}{{ l.variacao|num:2 }}</span>{% else %}—{% endif %}</td>
+          <td class="direita num">{% if l.ultima %}{{ l.ultima.cobertura_vegetal_pct|pct }}{% else %}—{% endif %}</td>
+          <td class="direita">{% if l.alertas %}{% selo 'ALTA' l.alertas %}{% else %}<span class="mudo">0</span>{% endif %}</td>
+          <td class="direita"><a class="btn btn-p" href="{% url 'monitoramento:comparar' l.p.pk %}">Comparar</a></td>
+        </tr>
+      {% empty %}<tr><td colspan="7">{% vazio "Nenhuma propriedade" "" "propriedade" %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Fontes de dados</h2><a class="btn btn-texto btn-p" href="{% url 'core:integracoes' %}">Detalhes</a></div>
+      <div class="painel-corpo">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>Sentinel-2 (Copernicus)</strong>{% if sentinel.estado == 'configurado' %}{% selo 'APROVADA' 'Configurado' %}{% else %}{% selo 'PENDENTE' 'Não configurado' %}{% endif %}</div>
+        <p class="mudo pequeno" style="margin:4px 0 14px">{{ sentinel.texto }}</p>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>INPE · focos de calor</strong>{% if inpe.estado == 'configurado' %}{% selo 'APROVADA' 'Habilitado' %}{% else %}{% selo 'PENDENTE' 'Desligado' %}{% endif %}</div>
+        <p class="mudo pequeno" style="margin:4px 0 0">{{ inpe.texto }}</p>
+        {% if form_inpe %}
+        <form method="post" action="{% url 'monitoramento:importar_inpe' %}" style="display:flex;gap:8px;align-items:flex-end;margin-top:12px">{% csrf_token %}
+          <div style="flex:1">{{ form_inpe.dia.label_tag }}{{ form_inpe.dia }}</div>
+          <button class="btn" type="submit">{% icone 'fogo' %}Importar focos</button>
+        </form>
+        {% endif %}
+        <div class="aviso aviso-neutro mt">{% icone 'info' %}<p>Sem integração configurada, as leituras exibidas são <strong>demonstrativas</strong>. Nenhuma tela simula consulta ao satélite.</p></div>
+      </div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Como ler os indicadores</h2></div>
+      <div class="painel-corpo">
+        <p class="pequeno"><strong>NDVI</strong> (índice de vegetação por diferença normalizada) vai de −1 a 1. Na restauração, o aumento ao longo dos anos indica que a vegetação está se estabelecendo. Ele varia com a estação seca e com nuvens, e <strong>não mede carbono</strong>.</p>
+        <p class="pequeno" style="margin:0"><strong>Foco de calor</strong> é uma detecção térmica por satélite. Pode ser queimada, incêndio ou outra fonte de calor. Ele vira alerta de <em>possível</em> foco e precisa de verificação.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const m = RestauraMapa.criar("mapa-geral");
+  RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { colorirPor: "{{ colorir|escapejs }}", zoomMaximo: 10, margem: 0.2, zonasVisiveis: false });
+})();
+</script>
+{% endblock %}

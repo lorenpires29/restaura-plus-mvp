@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ i.nome }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'financiamento:instituicoes' %}">Instituições</a> / <strong>{{ i.nome }}</strong>{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">{{ i.get_tipo_display }}</div><h1>{{ i.nome }} {% demo i %}</h1><p class="sub">{{ i.descricao }}</p></div>
+  <div class="acoes"><button class="btn btn-perigo" data-abrir-modal="modal-excluir" data-acao="{% url 'financiamento:instituicao_excluir' i.pk %}" data-texto="{{ i.nome }}">{% icone 'excluir' %}Excluir</button><a class="btn btn-primario" href="{% url 'financiamento:instituicao_editar' i.pk %}">{% icone 'editar' %}Editar</a></div>
+</div>
+<div class="kpis">
+  <div class="kpi destaque"><div class="kpi-rotulo">Total investido</div><div class="kpi-valor">{{ i.total_aportado|brl }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Projetos apoiados</div><div class="kpi-valor">{{ por_projeto|length }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Aportes</div><div class="kpi-valor">{{ aportes|length }}</div></div>
+</div>
+<div class="grade g-2-1 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Histórico de aportes</h2></div>
+    {% if aportes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Projeto</th><th>Finalidade</th><th>Instrumento</th><th class="direita">Valor</th></tr></thead>
+    <tbody>{% for a in aportes %}<tr><td class="num">{{ a.data|date:"d/m/Y" }}</td><td class="principal-cel"><a href="{% url 'financiamento:projeto' a.projeto.pk %}">{{ a.projeto }}</a>{% if a.referencia_contrato %}<small>{{ a.referencia_contrato }}</small>{% endif %}</td><td>{{ a.get_finalidade_display }}</td><td>{{ a.get_modalidade_display }}</td><td class="direita num">{{ a.valor|brl }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% vazio "Nenhum aporte" "" "aporte" %}{% endif %}
+  </div>
+  <div>
+    <div class="painel"><div class="painel-cab"><h2>Contato</h2></div><div class="painel-corpo"><dl class="dados" style="grid-template-columns:1fr">
+      <div><dt>Responsável</dt><dd>{{ i.responsavel }}</dd></div><div><dt>E-mail</dt><dd>{{ i.email|default:"—" }}</dd></div><div><dt>Telefone</dt><dd>{{ i.telefone|default:"—" }}</dd></div><div><dt>CNPJ</dt><dd>{{ i.cnpj|default:"—" }}</dd></div>{% if i.site %}<div><dt>Site</dt><dd><a href="{{ i.site }}" rel="noopener" target="_blank">{{ i.site }}</a></dd></div>{% endif %}
+    </dl></div></div>
+    <div class="painel"><div class="painel-cab"><h2>Projetos apoiados</h2></div><div class="painel-corpo sem-pad">{% for p in por_projeto %}<a href="{% url 'financiamento:projeto' p.projeto__pk %}" style="display:flex;justify-content:space-between;padding:10px 18px;border-bottom:1px solid var(--borda);color:inherit"><span>{{ p.projeto__nome }}</span><span class="num">{{ p.t|brl }}</span></a>{% empty %}<div class="painel-corpo mudo">Nenhum.</div>{% endfor %}</div></div>
+    <div class="painel"><div class="painel-cab"><h2>Usuários de acesso</h2></div><div class="painel-corpo">{% for us in usuarios %}<p style="margin:0 0 4px">{{ us }} <span class="mudo pequeno">({{ us.username }})</span></p>{% empty %}<p class="mudo" style="margin:0">Nenhum usuário vinculado.</p>{% endfor %}</div></div>
+  </div>
+</div>
+{% include "core/_modal_excluir.html" %}
+{% endblock %}

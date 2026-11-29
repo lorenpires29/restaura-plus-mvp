@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ a.titulo }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'monitoramento:alertas' %}">Alertas</a> / <strong>{{ a.titulo }}</strong>{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">{{ a.get_tipo_display }}</div><h1>{{ a.titulo }} {% demo a %}</h1>
+  <p class="sub"><a href="{% url 'propriedades:detalhe' a.propriedade.pk %}">{{ a.propriedade }}</a> · {{ a.data|date:"d/m/Y H:i" }} · fonte: {{ a.get_fonte_display }}</p>
+  <div class="etiquetas" style="margin-top:8px">{% selo a.status a.get_status_display %}{% selo a.prioridade a.get_prioridade_display %}</div></div>
+  <div class="acoes">
+    {% if form %}<button class="btn btn-primario" data-abrir-modal="modal-tratar">{% icone 'check' %}Registrar tratamento</button>
+    <a class="btn" href="{% url 'monitoramento:visita_nova' %}?propriedade={{ a.propriedade.pk }}&alerta={{ a.pk }}">{% icone 'vistoria' %}Agendar/registrar vistoria</a>{% endif %}
+  </div>
+</div>
+{% if a.aviso_natureza %}<div class="aviso aviso-atencao mb">{% icone 'alerta' %}<p>{{ a.aviso_natureza }}</p></div>{% endif %}
+<div class="grade g-2">
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Detalhes</h2></div>
+      <div class="painel-corpo">
+        <p>{{ a.descricao|linebreaksbr }}</p>
+        <dl class="dados mt">
+          <div><dt>Tipo de ocorrência</dt><dd>{{ a.get_tipo_display }}</dd></div>
+          <div><dt>Fonte do dado</dt><dd>{{ a.get_fonte_display }}</dd></div>
+          <div><dt>Referência na fonte</dt><dd>{{ a.referencia_fonte|default:"—" }}</dd></div>
+          <div><dt>Localização</dt><dd class="num">{{ a.latitude|default:"—" }}, {{ a.longitude|default:"—" }}</dd></div>
+          <div><dt>Responsável</dt><dd>{{ a.responsavel|default:"não atribuído" }}</dd></div>
+          <div><dt>Registrado em</dt><dd>{{ a.criado_em|date:"d/m/Y H:i" }}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Histórico de tratamento</h2></div>
+      <div class="painel-corpo">
+        {% if tratamentos %}<ul class="linha-tempo">{% for t in tratamentos %}<li><div class="quando">{{ t.data|date:"d/m/Y H:i" }} · {{ t.usuario|default:"—" }}</div><div class="oque">{{ t.get_status_anterior_display }} → {{ t.get_status_novo_display }}</div><p>{{ t.comentario }}</p></li>{% endfor %}</ul>
+        {% else %}<p class="mudo" style="margin:0">Nenhum tratamento registrado ainda.</p>{% endif %}
+      </div>
+    </div>
+    {% if visitas %}<div class="painel"><div class="painel-cab"><h2>Vistorias relacionadas</h2></div><div class="painel-corpo"><ul class="linha-tempo">{% for v in visitas %}<li><div class="quando">{{ v.data|date:"d/m/Y" }} · {{ v.tecnico }}</div><div class="oque">{{ v.get_objetivo_display }}</div><p>{{ v.observacoes }}</p></li>{% endfor %}</ul></div></div>{% endif %}
+  </div>
+  <div>
+    <div class="painel"><div class="painel-cab"><h2>Localização</h2></div><div id="mapa-alerta" class="mapa"></div></div>
+    {% if evidencias %}<div class="painel"><div class="painel-cab"><h2>Evidências</h2></div><div class="painel-corpo"><div class="galeria">{% for f in evidencias %}<figure><img src="{{ f.imagem.url }}" alt="{{ f.legenda }}"><figcaption>{{ f.legenda }}<small>{{ f.data|date:"d/m/Y" }}</small></figcaption></figure>{% endfor %}</div></div></div>{% endif %}
+  </div>
+</div>
+{% if form %}
+<dialog class="modal" id="modal-tratar">
+  <form method="post" action="{% url 'monitoramento:alerta_tratar' a.pk %}">{% csrf_token %}
+    <div class="modal-cab"><h2>Registrar tratamento</h2><button type="button" class="btn-icone" data-fechar aria-label="Fechar">{% icone 'x' %}</button></div>
+    <div class="modal-corpo">{% for campo in form %}{% include "core/_campo.html" %}{% endfor %}
+      <p class="mudo pequeno" style="margin:0">Use “Descartado” quando a verificação mostrar que não houve ocorrência (ex.: foco em área vizinha ou fonte de calor não relacionada).</p></div>
+    <div class="modal-rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn btn-primario" type="submit">Salvar</button></div>
+  </form>
+</dialog>
+{% endif %}
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () { const m = RestauraMapa.criar("mapa-alerta"); RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { zoomMaximo: 15 }); })();
+</script>
+{% endblock %}

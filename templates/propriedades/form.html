@@ -1,0 +1,54 @@
+{% extends "base.html" %}{% load static restaura %}
+{% block titulo %}{% if p %}Editar {{ p.nome }}{% else %}Nova propriedade{% endif %}{% endblock %}
+{% block titulo_topo %}{% if p %}Editar propriedade{% else %}Nova propriedade{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet-draw/leaflet.draw.css' %}">{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{{ voltar }}">← Voltar</a></div>
+<div class="cab-pagina"><div><div class="sobre">Módulo 01 · Cadastro</div><h1>{% if p %}Editar {{ p.nome }}{% else %}Nova propriedade{% endif %}</h1>
+<p class="sub">{% if request.user.e_admin %}Dados cadastrais, áreas e delimitação georreferenciada.{% elif request.user.e_tecnico %}Como técnico, você atualiza as informações ambientais e a delimitação.{% else %}Você pode atualizar a descrição e o código do CAR. Os demais dados são alterados pela equipe técnica.{% endif %}</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="grade {% if form.geometria %}g-2{% endif %}">
+  <div class="painel"><div class="painel-corpo">{% include "core/_form_campos.html" %}
+    <div class="form-acoes"><a class="btn" href="{{ voltar }}">Cancelar</a><button class="btn btn-primario" type="submit">{% icone 'check' %}Salvar</button></div>
+  </div></div>
+  {% if form.geometria %}
+  <div class="painel" style="align-self:start;position:sticky;top:76px">
+    <div class="painel-cab"><h2>Delimitação no mapa</h2><span class="mudo" id="area-calc"></span></div>
+    <div id="mapa-editor" class="mapa alto"></div>
+    <div class="painel-corpo"><p class="mudo pequeno" style="margin:0">Use a ferramenta de polígono (à esquerda) para desenhar o limite. O GeoJSON é preenchido automaticamente no formulário.</p></div>
+  </div>
+  {% endif %}
+</div>
+</form>
+{{ centro|json_script:"centro-mapa" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet-draw/leaflet.draw.js' %}"></script>
+<script>
+(function () {
+  const campo = document.getElementById("id_geometria");
+  if (!campo) return;
+  const centro = RestauraGrafico.dados("centro-mapa");
+  RestauraMapa.editor("mapa-editor", campo, { centro: centro || [-13.5, -56], zoom: centro ? 14 : 6 });
+  const rotulo = document.getElementById("area-calc");
+  function area() {
+    try {
+      const g = JSON.parse(campo.value);
+      const anel = g.coordinates[0];
+      const R = 6371008.8;
+      const lat0 = (anel.reduce((s, p) => s + p[1], 0) / anel.length) * Math.PI / 180;
+      let s = 0;
+      for (let i = 0; i < anel.length - 1; i++) {
+        const x1 = anel[i][0] * Math.PI / 180 * R * Math.cos(lat0), y1 = anel[i][1] * Math.PI / 180 * R;
+        const x2 = anel[i + 1][0] * Math.PI / 180 * R * Math.cos(lat0), y2 = anel[i + 1][1] * Math.PI / 180 * R;
+        s += x1 * y2 - x2 * y1;
+      }
+      rotulo.textContent = "polígono: " + (Math.abs(s) / 2 / 10000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " ha";
+    } catch (e) { rotulo.textContent = ""; }
+  }
+  campo.addEventListener("change", area);
+  campo.addEventListener("input", area);
+  area();
+})();
+</script>
+{% endblock %}

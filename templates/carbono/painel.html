@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Impacto e carbono{% endblock %}{% block titulo_topo %}Impacto e carbono{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Gestão de carbono e mensuração de impacto</div><h1>Impacto e carbono</h1>
+  <p class="sub">Estimativas preliminares a partir de inventários de campo, sempre separadas dos resultados verificados, emitidos e comercializados.</p></div>
+  <div class="acoes"><a class="btn" href="{% url 'carbono:metodologias' %}">{% icone 'info' %}Metodologia</a>{% if not request.user.e_investidor %}<a class="btn btn-primario" href="{% url 'carbono:plantio_novo' %}">{% icone 'folha' %}Registrar plantio</a>{% endif %}</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi destaque"><div class="kpi-rotulo">{% icone 'folha' %}Hectares em restauração</div><div class="kpi-valor">{{ ind.ha_restauracao|num:1 }}<small>ha</small></div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'arvore' %}Mudas plantadas</div><div class="kpi-valor">{{ ind.mudas|num }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'satelite' %}Área monitorada</div><div class="kpi-valor">{{ ind.ha_monitorados|num }}<small>ha</small></div></div>
+</div>
+
+<div class="secao-titulo"><h2>Natureza dos resultados</h2><span class="mudo">cada etapa depende da anterior e de evidência própria</span></div>
+<div class="quadro-natureza">
+  <div>{% natureza 'ESTIMADO' %}
+    <div class="valor">{% if ind.estoque is not None %}{{ ind.estoque|num:1 }} <small>tCO₂e em estoque</small>{% else %}—{% endif %}</div>
+    <p>{% if ind.remocao is not None %}Remoção estimada: <strong>{{ ind.remocao|num:1 }} tCO₂e</strong> entre inventários. {% endif %}Calculado pela plataforma. Não é crédito.</p></div>
+  <div>{% natureza 'VERIFICADO' %}<div class="valor">{{ ind.verificado|num:1 }} <small>tCO₂e</small></div><p>Remoções confirmadas em relatório de verificação independente.</p></div>
+  <div>{% natureza 'EMITIDO' %}<div class="valor">{{ ind.emitidos|num }} <small>créditos</small></div><p>Emitidos em registro oficial, com evidência documental.</p></div>
+  <div>{% natureza 'COMERCIALIZADO' %}<div class="valor">{{ ind.comercializados|num }} <small>créditos</small></div><p>Venda, transferência ou aposentadoria registrada.</p></div>
+</div>
+{% if not ind.verificado and not ind.emitidos %}
+<div class="aviso aviso-info mt">{% icone 'info' %}<p>Nenhum projeto passou por verificação independente ainda. Por isso não há remoções verificadas nem créditos emitidos. Os números estimados servem para planejar e acompanhar, não para vender.</p></div>
+{% endif %}
+
+<div class="painel mt-g">
+  <div class="painel-cab"><h2>Consolidação por propriedade</h2>{% natureza 'ESTIMADO' %}</div>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Propriedade</th><th class="direita">Plantado</th><th class="direita">Mudas</th><th>Último inventário</th><th>Situação</th><th class="direita">Biomassa</th><th class="direita">Estoque estimado</th><th class="direita">Remoção estimada</th><th></th></tr></thead>
+    <tbody>{% for l in por_propriedade %}
+      <tr>
+        <td class="principal-cel"><a href="{% url 'propriedades:detalhe' l.p.pk %}?aba=carbono">{{ l.p.nome }}</a><small>{{ l.p.municipio }}</small></td>
+        <td class="direita num">{{ l.plantado|num:1 }} ha</td>
+        <td class="direita num">{{ l.mudas|num }}</td>
+        <td>{% if l.e %}{{ l.e.data_referencia|date:"d/m/Y" }}{% else %}<span class="mudo">sem inventário</span>{% endif %}</td>
+        <td>{% if l.e %}{% if l.e.situacao == 'PRELIMINAR' %}{% selo 'APROVADO' 'Preliminar' %}{% elif l.e.situacao == 'PARCIAL' %}{% selo 'PENDENTE' 'Parcial' %}{% else %}{% selo 'NEUTRO' 'Indisponível' %}{% endif %}{% else %}{% selo 'NEUTRO' 'Indisponível' %}{% endif %}</td>
+        <td class="direita num">{% if l.e and l.e.biomassa_t_ha is not None %}{{ l.e.biomassa_t_ha|num:1 }} t/ha{% else %}—{% endif %}</td>
+        <td class="direita num">{% if l.e and l.e.estoque_tco2e is not None %}{{ l.e.estoque_tco2e|num:1 }} tCO₂e{% else %}—{% endif %}</td>
+        <td class="direita num">{% if l.e and l.e.remocao_tco2e is not None %}{{ l.e.remocao_tco2e|num:1 }} tCO₂e{% else %}<span class="mudo">indisponível</span>{% endif %}</td>
+        <td class="direita">{% if not request.user.e_investidor %}<a class="btn btn-p" href="{% url 'relatorios:carbono' l.p.pk %}" title="Relatório preliminar de carbono">{% icone 'relatorio' %}</a>{% endif %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="9">{% vazio "Sem propriedades" "" "propriedade" %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="grade g-2 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Consolidação por projeto</h2>{% natureza 'ESTIMADO' %}</div>
+    <div class="tabela-wrap"><table class="tabela">
+      <thead><tr><th>Projeto</th><th class="direita">Propriedades</th><th class="direita">Estoque</th><th class="direita">Remoção</th></tr></thead>
+      <tbody>{% for l in por_projeto %}
+        <tr><td class="principal-cel"><a href="{% url 'financiamento:projeto' l.pr.pk %}">{{ l.pr.nome }}</a></td><td class="direita num">{{ l.n }}</td>
+        <td class="direita num">{% if l.estoque_tco2e is not None %}{{ l.estoque_tco2e|num:1 }} tCO₂e<small class="mudo" style="display:block">{{ l.propriedades_com_estimativa }} de {{ l.n }} com inventário</small>{% else %}—{% endif %}</td>
+        <td class="direita num">{% if l.remocao_tco2e is not None %}{{ l.remocao_tco2e|num:1 }} tCO₂e{% else %}<span class="mudo">indisponível</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4">{% vazio "Nenhum projeto" "" "financiamento" %}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Histórico de crescimento</h2><span class="mudo">média de DAP por inventário</span></div>
+    <div class="painel-corpo"><div class="grafico"><canvas id="g-crescimento"></canvas></div></div>
+  </div>
+</div>
+
+{% if metodologia %}
+<div class="aviso aviso-neutro mt">{% icone 'info' %}<p><strong>Metodologia em uso:</strong> {{ metodologia }}. {{ metodologia.limitacoes|truncatechars:220 }} <a href="{% url 'carbono:metodologias' %}">Ver documentação completa →</a></p></div>
+{% endif %}
+{{ serie_crescimento|json_script:"dados-crescimento" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const s = RestauraGrafico.dados("dados-crescimento");
+  const P = RestauraGrafico.PALETA;
+  const nomes = Object.keys(s);
+  const rotulos = [...new Set(nomes.flatMap((n) => s[n].map((p) => p.x)))].sort((a, b) => a.split("/").reverse().join("").localeCompare(b.split("/").reverse().join("")));
+  const conjuntos = nomes.map((n, i) => ({ label: n, data: rotulos.map((r) => { const p = s[n].find((q) => q.x === r); return p ? p.dap : null; }), borderColor: P[i % P.length], backgroundColor: P[i % P.length], spanGaps: true }));
+  RestauraGrafico.criar("g-crescimento", { type: "line", data: { labels: rotulos, datasets: conjuntos },
+    options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ": DAP médio " + RestauraGrafico.numero(c.raw) + " cm" } } }, scales: { y: { beginAtZero: true, title: { display: true, text: "DAP médio (cm)" } } } } }, "Sem medições de inventário ainda.");
+})();
+</script>
+{% endblock %}

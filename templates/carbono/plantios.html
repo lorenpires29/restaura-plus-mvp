@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Plantios{% endblock %}{% block titulo_topo %}Plantios{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Restauração produtiva</div><h1>Plantios</h1><p class="sub">Espécies, quantidade de mudas, data e área de cada plantio. A soma das áreas nunca passa da área destinada à restauração.</p></div>
+  <div class="acoes"><a class="btn btn-primario" href="{% url 'carbono:plantio_novo' %}">{% icone 'mais' %}Registrar plantio</a></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar espécie, propriedade ou responsável"></div>
+    <select name="propriedade"><option value="">Todas as propriedades</option>{% for p in propriedades %}<option value="{{ p.pk }}" {% if filtros_ativos.propriedade == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+    <select name="especie"><option value="">Todas as espécies</option>{% for e in especies %}<option value="{{ e.pk }}" {% if filtros_ativos.especie == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nome_popular }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} plantio{{ total|pluralize }} · {{ totais.mudas|num }} mudas · {{ totais.area|num:1 }} ha</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Data</th><th>Propriedade</th><th>Espécie</th><th class="direita">Mudas</th><th class="direita">Área</th><th>Executado por</th><th></th></tr></thead>
+    <tbody>{% for pt in objetos %}
+      <tr><td class="num">{{ pt.data|date:"d/m/Y" }}</td><td class="principal-cel"><a href="{% url 'propriedades:detalhe' pt.propriedade.pk %}?aba=plano">{{ pt.propriedade }}</a> {% demo pt %}</td>
+      <td>{{ pt.especie.nome_popular }}<small class="mudo" style="display:block"><em>{{ pt.especie.nome_cientifico }}</em></small></td>
+      <td class="direita num">{{ pt.quantidade|num }}</td><td class="direita num">{{ pt.area_ha|num:2 }} ha</td><td>{{ pt.responsavel|default:"—" }}</td>
+      <td class="direita">{% if request.user.e_admin or request.user.e_tecnico %}<button class="btn btn-p btn-perigo" data-abrir-modal="modal-excluir" data-acao="{% url 'carbono:plantio_excluir' pt.pk %}" data-texto="{{ pt }}" aria-label="Excluir">{% icone 'excluir' %}</button>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% url 'carbono:plantio_novo' as u_n %}{% vazio "Nenhum plantio encontrado" "Registre os plantios para acompanhar a área restaurada." "folha" u_n "Registrar plantio" %}{% endif %}
+</div>
+{% include "core/_modal_excluir.html" %}
+{% endblock %}

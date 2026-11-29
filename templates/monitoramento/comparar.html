@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Comparar períodos · {{ p.nome }}{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{% url 'propriedades:detalhe' p.pk %}?aba=monitoramento">← {{ p.nome }}</a></div>
+<div class="cab-pagina"><div><div class="sobre">Módulo 02 · Histórico de cobertura vegetal</div><h1>Comparação de períodos</h1><p class="sub">{{ p.nome }} · {{ p.area_restauracao_ha|num:1 }} ha destinados à restauração</p></div></div>
+
+{% if leituras|length < 2 %}
+<div class="painel">{% vazio "Leituras insuficientes" "São necessárias ao menos duas leituras de vegetação para comparar períodos." "satelite" %}</div>
+{% else %}
+<div class="painel">
+  <form class="filtros" method="get">
+    <label style="margin:0">Período A</label>
+    <select name="a">{% for l in leituras %}<option value="{{ l.pk }}" {% if l.pk == antes.pk %}selected{% endif %}>{{ l.data|date:"d/m/Y" }} · NDVI {{ l.ndvi_medio|num:2 }}</option>{% endfor %}</select>
+    <label style="margin:0">Período B</label>
+    <select name="b">{% for l in leituras %}<option value="{{ l.pk }}" {% if l.pk == depois.pk %}selected{% endif %}>{{ l.data|date:"d/m/Y" }} · NDVI {{ l.ndvi_medio|num:2 }}</option>{% endfor %}</select>
+  </form>
+  <div class="painel-corpo">
+    <div class="comparacao">
+      {% for l in leituras %}{% endfor %}
+      <div class="lado">
+        <div class="mudo pequeno">Período A · {{ antes.data|date:"d/m/Y" }} {% if antes.demonstrativo %}<span class="selo-demo">Demonstração</span>{% else %}· {{ antes.get_fonte_display }}{% endif %}</div>
+        <div class="valor-grande">{{ antes.ndvi_medio|num:2 }}</div>
+        <div class="escala-ndvi"><i style="left:calc({{ antes.ndvi_medio|percentual_de:1 }}% - 1px)"></i></div>
+        <dl class="dados mt"><div><dt>Na área em restauração</dt><dd>{{ antes.ndvi_area_restauracao|num:2 }}</dd></div><div><dt>Cobertura vegetal</dt><dd>{{ antes.cobertura_vegetal_pct|pct }}</dd></div><div><dt>Nuvens</dt><dd>{{ antes.nuvens_pct|pct }}</dd></div></dl>
+        {% if configurado %}<img src="{% url 'monitoramento:imagem_satelite' p.pk %}?data={{ antes.data|date:'Y-m-d' }}&tipo=ndvi" alt="NDVI Sentinel-2 em {{ antes.data|date:'d/m/Y' }}" style="width:100%;margin-top:12px;border-radius:4px">{% endif %}
+      </div>
+      <div class="seta">{% icone 'seta' %}</div>
+      <div class="lado">
+        <div class="mudo pequeno">Período B · {{ depois.data|date:"d/m/Y" }} {% if depois.demonstrativo %}<span class="selo-demo">Demonstração</span>{% else %}· {{ depois.get_fonte_display }}{% endif %}</div>
+        <div class="valor-grande">{{ depois.ndvi_medio|num:2 }} <span class="{% if delta >= 0 %}variacao-pos{% else %}variacao-neg{% endif %}" style="font-size:16px">{% if delta >= 0 %}+{% endif %}{{ delta|num:2 }}</span></div>
+        <div class="escala-ndvi"><i style="left:calc({{ depois.ndvi_medio|percentual_de:1 }}% - 1px)"></i></div>
+        <dl class="dados mt"><div><dt>Na área em restauração</dt><dd>{{ depois.ndvi_area_restauracao|num:2 }}</dd></div><div><dt>Cobertura vegetal</dt><dd>{{ depois.cobertura_vegetal_pct|pct }}</dd></div><div><dt>Nuvens</dt><dd>{{ depois.nuvens_pct|pct }}</dd></div></dl>
+        {% if configurado %}<img src="{% url 'monitoramento:imagem_satelite' p.pk %}?data={{ depois.data|date:'Y-m-d' }}&tipo=ndvi" alt="NDVI Sentinel-2 em {{ depois.data|date:'d/m/Y' }}" style="width:100%;margin-top:12px;border-radius:4px">{% endif %}
+      </div>
+    </div>
+    {% if antes.data.month != depois.data.month %}<div class="aviso aviso-atencao mt">{% icone 'info' %}<p>Os períodos estão em meses diferentes. No Cerrado e no Pantanal a estação seca reduz o NDVI. Para avaliar a restauração, prefira comparar o mesmo mês em anos diferentes.</p></div>{% endif %}
+    {% if not configurado %}<div class="aviso aviso-neutro mt">{% icone 'satelite' %}<p>As imagens por período aparecem aqui quando a integração Sentinel-2 estiver configurada. Sem ela, a comparação usa só os valores registrados.</p></div>{% endif %}
+  </div>
+</div>
+{% if imagens %}
+<div class="painel"><div class="painel-cab"><h2>Imagens anexadas</h2></div><div class="painel-corpo"><div class="galeria">{% for f in imagens %}<figure><img src="{{ f.imagem.url }}" alt="{{ f.legenda }}"><figcaption>{{ f.legenda }}<small>{{ f.data|date:"d/m/Y" }}</small></figcaption></figure>{% endfor %}</div></div></div>
+{% endif %}
+{% endif %}
+{% endblock %}

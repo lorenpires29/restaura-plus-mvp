@@ -1,0 +1,150 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Painel{% endblock %}
+{% block titulo_topo %}Painel{% endblock %}
+{% block conteudo %}
+{% with u=request.user %}
+<div class="cab-pagina">
+  <div>
+    <div class="sobre">{% if u.e_admin %}Visão consolidada da plataforma{% elif u.e_investidor %}{{ u.instituicao }}{% elif u.e_agricultor %}Minha participação{% else %}Propriedades atribuídas a você{% endif %}</div>
+    <h1>Olá, {{ u.first_name|default:u.username }}</h1>
+    <p class="sub">
+      {% if u.e_investidor %}Acompanhe seus aportes, onde o recurso foi aplicado e os resultados ambientais dos projetos que você apoia.
+      {% elif u.e_agricultor %}Acompanhe sua área em restauração, o monitoramento por satélite e o apoio financeiro recebido.
+      {% elif u.e_tecnico %}Vistorias, inventários e alertas das propriedades sob sua responsabilidade.
+      {% else %}Indicadores ambientais, financeiros e de certificação, calculados a partir dos registros da plataforma.{% endif %}
+    </p>
+  </div>
+  <div class="acoes">
+    {% if u.e_investidor %}<a class="btn btn-destaque" href="{% url 'financiamento:projetos' %}">{% icone 'financiamento' %}Ver oportunidades</a>{% endif %}
+    {% if u.e_admin %}<a class="btn" href="{% url 'relatorios:inicio' %}">{% icone 'relatorio' %}Relatórios</a><a class="btn btn-primario" href="{% url 'propriedades:nova' %}">{% icone 'mais' %}Nova propriedade</a>{% endif %}
+    {% if u.e_agricultor and minhas %}<a class="btn btn-primario" href="{% url 'propriedades:detalhe' minhas.0.pk %}">{% icone 'propriedade' %}Minha propriedade</a>{% endif %}
+    {% if u.e_tecnico %}<a class="btn btn-primario" href="{% url 'monitoramento:visita_nova' %}">{% icone 'vistoria' %}Registrar vistoria</a>{% endif %}
+  </div>
+</div>
+
+{% if u.e_investidor %}
+  <div class="secao-titulo"><h2>Seu apoio</h2><span class="mudo">registros de aporte da sua instituição</span></div>
+  <div class="kpis">
+    <div class="kpi destaque"><div class="kpi-rotulo">{% icone 'aporte' %}Total aportado</div><div class="kpi-valor">{{ fin.captado|brl_curto }}</div><div class="kpi-nota">{{ fin.captado|brl }}</div></div>
+    <div class="kpi"><div class="kpi-rotulo">{% icone 'financiamento' %}Projetos apoiados</div><div class="kpi-valor">{{ fin.projetos_financiados }}</div></div>
+    <div class="kpi"><div class="kpi-rotulo">{% icone 'check' %}Aplicado nos projetos apoiados</div><div class="kpi-valor">{{ fin.aplicado|brl_curto }}</div><div class="kpi-nota">desembolsos com comprovante</div></div>
+    <div class="kpi"><div class="kpi-rotulo">{% icone 'folha' %}Destinado à restauração</div><div class="kpi-valor">{{ fin.restauracao|brl_curto }}</div><div class="kpi-nota">mudas, solo, insumos, SAF</div></div>
+  </div>
+{% endif %}
+
+<div class="secao-titulo"><h2>Ambiental</h2><span class="mudo">{% if u.e_admin %}todas as propriedades{% else %}propriedades que você pode ver{% endif %}</span></div>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'propriedade' %}Propriedades</div><div class="kpi-valor">{{ amb.propriedades }}</div><div class="kpi-nota">{{ amb.agricultores }} agricultor{{ amb.agricultores|pluralize:"es" }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'satelite' %}Hectares monitorados</div><div class="kpi-valor">{{ amb.ha_monitorados|num }}<small>ha</small></div><div class="kpi-nota">de {{ amb.ha_total|num }} ha cadastrados</div></div>
+  <div class="kpi destaque"><div class="kpi-rotulo">{% icone 'folha' %}Hectares em restauração</div><div class="kpi-valor">{{ amb.ha_restauracao|num:1 }}<small>ha</small></div><div class="kpi-nota">plantados de {{ amb.ha_destinados|num:1 }} ha destinados</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'arvore' %}Mudas plantadas</div><div class="kpi-valor">{{ amb.mudas|num }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'carbono' %}Estoque estimado</div><div class="kpi-valor">{% if amb.estoque is not None %}{{ amb.estoque|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div><div class="kpi-nota">{% natureza 'ESTIMADO' %} {{ amb.props_com_estimativa }} com inventário</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'mercado' %}Remoções estimadas</div><div class="kpi-valor">{% if amb.remocao is not None %}{{ amb.remocao|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div><div class="kpi-nota">entre inventários sucessivos</div></div>
+  {% if not u.e_investidor %}<div class="kpi"><div class="kpi-rotulo">{% icone 'alerta' %}Alertas ativos</div><div class="kpi-valor" {% if amb.alertas_ativos %}style="color:var(--perigo)"{% endif %}>{{ amb.alertas_ativos }}</div><div class="kpi-nota"><a href="{% url 'monitoramento:alertas' %}">ver alertas</a></div></div>{% endif %}
+</div>
+
+{% if not u.e_investidor %}
+<div class="secao-titulo"><h2>Financeiro</h2><span class="mudo">registros de apoio e aplicação · não é captação pública</span></div>
+<div class="kpis">
+  <div class="kpi destaque"><div class="kpi-rotulo">{% icone 'aporte' %}Recursos captados</div><div class="kpi-valor">{{ fin.captado|brl_curto }}</div><div class="kpi-nota">de {{ fin.solicitado|brl_curto }} solicitados</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'check' %}Total aplicado</div><div class="kpi-valor">{{ fin.aplicado|brl_curto }}</div><div class="kpi-nota">desembolsos registrados</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'folha' %}Destinado à restauração</div><div class="kpi-valor">{{ fin.restauracao|brl_curto }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'financiamento' %}Projetos financiados</div><div class="kpi-valor">{{ fin.projetos_financiados }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'historico' %}Pendente de aplicação</div><div class="kpi-valor">{{ fin.pendente_aplicacao|brl_curto }}</div><div class="kpi-nota">captado e ainda não desembolsado</div></div>
+</div>
+{% endif %}
+
+<div class="secao-titulo"><h2>Certificação</h2><span class="mudo">{{ cert.total_projetos }} projeto{{ cert.total_projetos|pluralize }} de carbono</span></div>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-rotulo">Em preparação</div><div class="kpi-valor">{{ cert.preparacao }}</div><div class="kpi-nota">etapas 1 a 3</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Em validação</div><div class="kpi-valor">{{ cert.validacao }}</div><div class="kpi-nota">etapas 4 e 5</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Em monitoramento</div><div class="kpi-valor">{{ cert.monitoramento }}</div><div class="kpi-nota">etapa 6</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Em verificação</div><div class="kpi-valor">{{ cert.verificacao }}</div><div class="kpi-nota">etapas 7 e 8</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Créditos emitidos</div><div class="kpi-valor">{{ cert.emitidos|num }}</div><div class="kpi-nota">{% natureza 'EMITIDO' %}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Créditos comercializados</div><div class="kpi-valor">{{ cert.comercializados|num }}</div><div class="kpi-nota">{% natureza 'COMERCIALIZADO' %}</div></div>
+</div>
+
+<div class="grade g-2-1 mt-g">
+  <div class="painel">
+    <div class="painel-cab"><h2>Propriedades participantes</h2><a class="btn btn-texto btn-p" href="{% if u.e_investidor %}{% url 'propriedades:lista' %}{% else %}{% url 'monitoramento:mapa' %}{% endif %}">Abrir mapa completo {% icone 'seta' %}</a></div>
+    <div class="mapa-wrap"><div id="mapa-painel" class="mapa"></div>
+      <div class="mapa-aviso">Polígonos <span class="selo-demo">Demonstração</span> fictícios · imagem de fundo Esri (data variável)</div></div>
+  </div>
+  <div class="painel">
+    {% if u.e_investidor %}
+      <div class="painel-cab"><h2>Projetos</h2><a class="btn btn-texto btn-p" href="{% url 'financiamento:projetos' %}">Todos</a></div>
+      <div class="painel-corpo">
+      {% for p in projetos %}
+        <div style="padding:10px 0;border-bottom:1px solid var(--borda)">
+          <a href="{% url 'financiamento:projeto' p.pk %}" style="font-weight:600">{{ p.nome }}</a>
+          <div class="barra mt" style="margin-top:8px"><span style="width:{{ p.percentual_captado }}%"></span></div>
+          <div class="barra-legenda"><span>{{ p.valor_captado|brl_curto }} captados</span><span>meta {{ p.valor_solicitado|brl_curto }}</span></div>
+        </div>
+      {% empty %}{% vazio "Nenhum projeto disponível" "Quando houver oportunidades publicadas, elas aparecem aqui." "financiamento" %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="painel-cab"><h2>Alertas ativos</h2><a class="btn btn-texto btn-p" href="{% url 'monitoramento:alertas' %}">Todos</a></div>
+      <div class="painel-corpo sem-pad">
+        {% for a in alertas_recentes %}
+          <a class="item" href="{% url 'monitoramento:alerta' a.pk %}" style="display:block;padding:12px 18px;border-bottom:1px solid var(--borda);color:inherit">
+            <div style="display:flex;justify-content:space-between;gap:8px">{% selo a.prioridade a.get_prioridade_display %}<span class="mudo pequeno">{{ a.data|date:"d/m/Y" }}</span></div>
+            <div style="font-weight:600;margin-top:6px">{{ a.titulo }}</div>
+            <div class="mudo pequeno">{{ a.propriedade }} · {{ a.get_tipo_display }} · fonte: {{ a.get_fonte_display }}</div>
+          </a>
+        {% empty %}{% vazio "Nenhum alerta ativo" "Os alertas de focos de calor, cobertura vegetal e vistorias aparecem aqui." "check" %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grade g-2 mt">
+  <div class="painel"><div class="painel-cab"><h2>Evolução de hectares restaurados</h2><span class="mudo">acumulado de plantios</span></div><div class="painel-corpo"><div class="grafico"><canvas id="g-hectares"></canvas></div></div></div>
+  <div class="painel"><div class="painel-cab"><h2>Evolução dos investimentos</h2><span class="mudo">acumulado, aportes × aplicado</span></div><div class="painel-corpo"><div class="grafico"><canvas id="g-aportes"></canvas></div></div></div>
+  <div class="painel"><div class="painel-cab"><h2>Recursos aplicados por finalidade</h2><span class="mudo">desembolsos registrados</span></div><div class="painel-corpo"><div class="grafico"><canvas id="g-finalidades"></canvas></div></div></div>
+  <div class="painel"><div class="painel-cab"><h2>Evolução do estoque de carbono estimado</h2>{% natureza 'ESTIMADO' %}</div><div class="painel-corpo"><div class="grafico"><canvas id="g-carbono"></canvas></div><p class="mudo pequeno" style="margin:8px 0 0">Estimativa preliminar por inventário de campo (biomassa acima do solo). Não é crédito de carbono.</p></div></div>
+  <div class="painel"><div class="painel-cab"><h2>Distribuição geográfica</h2><span class="mudo">área destinada à restauração por município</span></div><div class="painel-corpo"><div class="grafico"><canvas id="g-municipios"></canvas></div></div></div>
+  <div class="painel"><div class="painel-cab"><h2>Status dos projetos de certificação</h2><a class="btn btn-texto btn-p" href="{% url 'mercado:projetos' %}">Abrir</a></div><div class="painel-corpo"><div class="grafico"><canvas id="g-etapas"></canvas></div></div></div>
+</div>
+
+{% if fin.por_instituicao and not u.e_investidor %}
+<div class="painel mt">
+  <div class="painel-cab"><h2>Investimentos por instituição</h2><a class="btn btn-texto btn-p" href="{% url 'financiamento:transparencia' %}">Transparência financeira {% icone 'seta' %}</a></div>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Instituição</th><th>Tipo</th><th class="direita">Aportes</th><th class="direita">Total</th><th style="width:30%">Participação</th></tr></thead>
+    <tbody>{% for i in fin.por_instituicao %}
+      <tr><td class="principal-cel">{{ i.instituicao__nome }}</td><td>{{ i.instituicao__tipo|title }}</td><td class="direita num">{{ i.n }}</td><td class="direita num">{{ i.total|brl }}</td>
+      <td><div class="barra lima"><span style="width:{{ i.total|percentual_de:fin.captado }}%"></span></div></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endwith %}
+
+{{ mapa|json_script:"dados-mapa" }}
+{{ graficos|json_script:"dados-graficos" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const m = RestauraMapa.criar("mapa-painel", { rolar: false });
+  RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { zoomMaximo: 9, margem: 0.3 });
+  const g = RestauraGrafico.dados("dados-graficos");
+  const P = RestauraGrafico.PALETA;
+  RestauraGrafico.criar("g-hectares", { type: "line", data: { labels: g.hectares[0], datasets: [{ label: "Hectares plantados (acumulado)", data: g.hectares[1], borderColor: P[0], backgroundColor: "rgba(34,96,63,.10)", fill: true }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => RestauraGrafico.numero(c.raw) + " ha" } } }, scales: { y: { beginAtZero: true } } } }, "Nenhum plantio registrado ainda.");
+  RestauraGrafico.criar("g-aportes", { type: "line", data: { labels: g.aportes[0].length >= g.desembolsos[0].length ? g.aportes[0] : g.desembolsos[0], datasets: [
+      { label: "Aportes registrados", data: g.aportes[1], borderColor: P[0], backgroundColor: P[0] },
+      { label: "Aplicado (desembolsos)", data: g.desembolsos[1], borderColor: P[1], backgroundColor: P[1] } ] },
+    options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.label + ": " + RestauraGrafico.brl(c.raw) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => RestauraGrafico.brl(v) } } } } }, "Nenhum aporte registrado ainda.");
+  RestauraGrafico.criar("g-finalidades", { type: "doughnut", data: { labels: g.finalidades.map((f) => f.rotulo), datasets: [{ data: g.finalidades.map((f) => f.valor), backgroundColor: P, borderWidth: 2, borderColor: "#fff" }] },
+    options: { cutout: "62%", plugins: { legend: { position: "right" }, tooltip: { callbacks: { label: (c) => c.label + ": " + RestauraGrafico.brl(c.raw) } } } } }, "Nenhum desembolso registrado ainda.");
+  RestauraGrafico.criar("g-carbono", { type: "line", data: { labels: g.carbono[0], datasets: [{ label: "Estoque estimado (tCO₂e)", data: g.carbono[1], borderColor: P[2], borderDash: [5, 4], backgroundColor: P[2], stepped: true }] },
+    options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => RestauraGrafico.numero(c.raw) + " tCO₂e (estimado)" } } }, scales: { y: { beginAtZero: true } } } }, "Sem inventários com estimativa ainda.");
+  RestauraGrafico.criar("g-municipios", { type: "bar", data: { labels: g.municipios.map((m) => m.rotulo), datasets: [{ label: "Hectares destinados à restauração", data: g.municipios.map((m) => m.ha), backgroundColor: P[0] }] },
+    options: { indexAxis: "y", plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => RestauraGrafico.numero(c.raw) + " ha" } } } } });
+  RestauraGrafico.criar("g-etapas", { type: "bar", data: { labels: g.etapas.map((e, i) => (i + 1) + ". " + e.rotulo), datasets: [{ label: "Projetos", data: g.etapas.map((e) => e.n), backgroundColor: g.etapas.map((e, i) => (i < 3 ? "#9fc9a9" : i < 8 ? P[0] : P[1])) }] },
+    options: { indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { ticks: { font: { size: 11 } } } } } }, "Nenhum projeto de carbono cadastrado.");
+})();
+</script>
+{% endblock %}

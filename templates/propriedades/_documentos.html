@@ -1,0 +1,17 @@
+{% load restaura %}{% if documentos %}
+<div class="tabela-wrap"><table class="tabela">
+  <thead><tr><th>Documento</th><th>Categoria</th><th>Data</th><th>Situação</th><th>Arquivo</th>{% if request.user.e_admin %}<th>Conferência</th>{% endif %}</tr></thead>
+  <tbody>{% for d in documentos %}
+    <tr>
+      <td class="principal-cel">{{ d.titulo }} {% demo d %}{% if d.confidencial %} <span class="restrito" title="Confidencial">{% icone 'cadeado' %}</span>{% endif %}<small>{{ d.descricao|truncatechars:90 }}</small></td>
+      <td>{{ d.get_categoria_display }}</td>
+      <td class="num">{{ d.data_documento|date:"d/m/Y"|default:"—" }}</td>
+      <td>{% selo d.situacao d.get_situacao_display %}</td>
+      <td>{% if d.tem_arquivo %}<a class="btn btn-p" href="{% url 'core:documento_baixar' d.pk %}">{% icone 'baixar' %}{{ d.extensao }}</a>{% else %}<span class="mudo pequeno">sem arquivo</span>{% endif %}</td>
+      {% if request.user.e_admin %}<td><form method="post" action="{% url 'core:documento_situacao' d.pk %}" style="display:flex;gap:4px">{% csrf_token %}
+        <button class="btn btn-p" name="situacao" value="APROVADO" title="Marcar como conferido" type="submit" data-livre>{% icone 'check' %}</button>
+        <button class="btn btn-p btn-perigo" name="situacao" value="REJEITADO" title="Marcar pendência" type="submit" data-livre>{% icone 'x' %}</button></form></td>{% endif %}
+    </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}{% vazio "Nenhum documento" "Documentos fundiários, CAR, autorizações e contratos aparecem aqui." "documento" %}{% endif %}

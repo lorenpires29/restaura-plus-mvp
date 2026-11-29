@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Visitas técnicas{% endblock %}{% block titulo_topo %}Visitas técnicas{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 02 · Monitoramento</div><h1>Visitas técnicas</h1><p class="sub">Vistorias de campo, acompanhamento de plantio, verificação de alertas e assistência técnica.</p></div>
+  {% if request.user.e_admin or request.user.e_tecnico %}<div class="acoes"><a class="btn btn-primario" href="{% url 'monitoramento:visita_nova' %}">{% icone 'mais' %}Registrar visita</a></div>{% endif %}
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar nas observações"></div>
+    <select name="objetivo"><option value="">Todos os objetivos</option>{% for v, r in objetivos %}<option value="{{ v }}" {% if filtros_ativos.objetivo == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="propriedade"><option value="">Todas as propriedades</option>{% for p in propriedades %}<option value="{{ p.pk }}" {% if filtros_ativos.propriedade == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} visita{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Data</th><th>Propriedade</th><th>Objetivo</th><th>Técnico</th><th style="width:40%">Observações</th></tr></thead>
+    <tbody>{% for v in objetos %}
+      <tr><td class="num">{{ v.data|date:"d/m/Y" }}</td><td class="principal-cel"><a href="{% url 'propriedades:detalhe' v.propriedade.pk %}?aba=monitoramento">{{ v.propriedade }}</a> {% demo v %}</td><td>{{ v.get_objetivo_display }}{% if v.alerta %}<small class="mudo" style="display:block">alerta: {{ v.alerta.titulo|truncatechars:40 }}</small>{% endif %}</td><td>{{ v.tecnico|default:"—" }}</td><td class="mudo">{{ v.observacoes|truncatechars:160 }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhuma visita registrada" "" "vistoria" %}{% endif %}
+</div>
+{% endblock %}

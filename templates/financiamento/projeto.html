@@ -1,0 +1,135 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ pr.nome }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'financiamento:projetos' %}">{% if request.user.e_investidor %}Oportunidades{% else %}Projetos{% endif %}</a> / <strong>{{ pr.nome }}</strong>{% endblock %}
+{% block conteudo %}
+{% with u=request.user %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 04 · Projeto de restauração</div><h1>{{ pr.nome }} {% demo pr %}</h1>
+  <p class="sub">{{ pr.resumo }}</p>
+  <div class="etiquetas" style="margin-top:8px">{% selo pr.status pr.get_status_display %}{% if pr.publicado %}{% selo 'APROVADA' 'Publicado como oportunidade' %}{% endif %}</div></div>
+  <div class="acoes">
+    {% if form_aporte %}<button class="btn btn-destaque" data-abrir-modal="modal-aporte">{% icone 'aporte' %}Registrar aporte</button>{% endif %}
+    {% if not u.e_investidor or meus_aportes %}<a class="btn" href="{% url 'relatorios:prestacao' pr.pk %}">{% icone 'relatorio' %}Prestação de contas</a><a class="btn" href="{% url 'relatorios:impacto' pr.pk %}">{% icone 'relatorio' %}Relatório de impacto</a>{% endif %}
+    {% if u.e_admin %}<a class="btn btn-primario" href="{% url 'financiamento:projeto_editar' pr.pk %}">{% icone 'editar' %}Editar</a>{% endif %}
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'financiamento' %}Valor solicitado</div><div class="kpi-valor">{{ pr.valor_solicitado|brl }}</div><div class="kpi-nota">prazo {{ pr.prazo|date:"d/m/Y" }}</div></div>
+  <div class="kpi destaque"><div class="kpi-rotulo">{% icone 'aporte' %}Valor captado</div><div class="kpi-valor">{{ pr.valor_captado|brl }}</div><div class="barra" style="margin-top:8px"><span style="width:{{ pr.percentual_captado }}%"></span></div><div class="kpi-nota">{{ pr.percentual_captado }}% da meta</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'historico' %}Valor pendente</div><div class="kpi-valor">{{ pr.valor_pendente|brl }}</div><div class="kpi-nota">necessário para completar</div></div>
+  <div class="kpi"><div class="kpi-rotulo">{% icone 'check' %}Aplicado</div><div class="kpi-valor">{{ pr.valor_desembolsado|brl }}</div><div class="kpi-nota">saldo a aplicar {{ pr.saldo_a_aplicar|brl }}</div></div>
+</div>
+
+<div class="grade g-2-1 mt">
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Sobre o projeto</h2></div>
+      <div class="painel-corpo">
+        <p>{{ pr.descricao|linebreaksbr }}</p>
+        <div class="aviso aviso-info">{% icone 'info' %}<p><strong>Objetivo do financiamento.</strong> {{ pr.objetivo|linebreaksbr }}</p></div>
+        <dl class="dados mt">
+          <div><dt>Início previsto</dt><dd>{{ pr.data_inicio|date:"d/m/Y"|default:"—" }}</dd></div>
+          <div><dt>Prazo de execução</dt><dd>{{ pr.prazo|date:"d/m/Y" }}</dd></div>
+          <div><dt>Meta de área</dt><dd>{{ pr.meta_area_ha|num:1 }} ha</dd></div>
+          <div><dt>Meta de mudas</dt><dd>{{ pr.meta_mudas|num }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="painel">
+      <div class="painel-cab"><h2>Plano de aplicação dos recursos</h2><span class="mudo">previsto × aplicado</span></div>
+      {% if aplicacao %}
+      <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Finalidade</th><th class="direita">Previsto</th><th class="direita">Aplicado</th><th style="width:26%">Execução</th></tr></thead>
+        <tbody>{% for l in aplicacao %}<tr><td class="principal-cel">{{ l.rotulo }}</td><td class="direita num">{{ l.previsto|brl }}</td><td class="direita num">{{ l.aplicado|brl }}</td><td><div class="barra"><span style="width:{{ l.aplicado|percentual_de:l.previsto }}%"></span></div></td></tr>{% endfor %}</tbody>
+        <tfoot><tr><td>Total</td><td class="direita num">{{ pr.total_planejado|brl }}</td><td class="direita num">{{ pr.valor_desembolsado|brl }}</td><td></td></tr></tfoot>
+      </table></div>
+      {% else %}{% vazio "Plano de aplicação não definido" "" "financiamento" %}{% endif %}
+    </div>
+
+    <div class="painel">
+      <div class="painel-cab"><h2>Aportes</h2>{% if u.e_investidor %}<span class="mudo">seus aportes neste projeto</span>{% endif %}</div>
+      {% if meus_aportes %}
+      <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Data</th><th>Instituição</th><th>Finalidade</th><th>Instrumento</th><th class="direita">Valor</th></tr></thead>
+        <tbody>{% for a in meus_aportes %}<tr><td class="num">{{ a.data|date:"d/m/Y" }}</td><td class="principal-cel">{{ a.instituicao }} {% demo a %}{% if a.referencia_contrato %}<small>{{ a.referencia_contrato }}</small>{% endif %}</td><td>{{ a.get_finalidade_display }}{% if a.propriedade %}<small class="mudo" style="display:block">{{ a.propriedade }}</small>{% endif %}</td><td>{{ a.get_modalidade_display }}</td><td class="direita num">{{ a.valor|brl }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}{% vazio "Nenhum aporte registrado" "" "aporte" %}{% endif %}
+      {% if outros and outros.t %}<div class="painel-corpo" style="border-top:1px solid var(--borda)"><span class="mudo">Outras {{ outros.n }} instituição(ões) somam {{ outros.t|brl }} neste projeto.</span></div>{% endif %}
+    </div>
+
+    <div class="painel">
+      <div class="painel-cab"><h2>Aplicação dos recursos (desembolsos)</h2>{% if u.e_admin %}<a class="btn btn-p" href="{% url 'financiamento:desembolso_novo' pr.pk %}">{% icone 'mais' %}Registrar desembolso</a>{% endif %}</div>
+      {% if desembolsos %}
+      <div class="tabela-wrap"><table class="tabela">
+        <thead><tr><th>Data</th><th>Descrição</th><th>Finalidade</th><th>Favorecido</th><th class="direita">Valor</th><th>Comprovante</th></tr></thead>
+        <tbody>{% for d in desembolsos %}<tr><td class="num">{{ d.data|date:"d/m/Y" }}</td><td class="principal-cel">{{ d.descricao }} {% demo d %}{% if d.propriedade %}<small>{{ d.propriedade }}</small>{% endif %}</td><td>{{ d.get_finalidade_display }}</td><td>{{ d.favorecido }}</td><td class="direita num">{{ d.valor|brl }}</td>
+        <td>{% if d.comprovante and d.comprovante.tem_arquivo %}<a class="btn btn-p" href="{% url 'core:documento_baixar' d.comprovante.pk %}">{% icone 'baixar' %}</a>{% else %}<span class="mudo pequeno">pendente</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}{% vazio "Nenhum desembolso ainda" "Desembolsos mostram onde o recurso foi aplicado." "financiamento" %}{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Localização</h2></div>
+      <div id="mapa-projeto" class="mapa baixo"></div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Agricultores e propriedades</h2></div>
+      <div class="painel-corpo sem-pad">
+        {% for p in props %}
+        <a href="{% url 'propriedades:detalhe' p.pk %}" style="display:block;padding:12px 18px;border-bottom:1px solid var(--borda);color:inherit">
+          <div style="font-weight:600">{{ p.nome }}</div>
+          <div class="mudo pequeno">{{ p.agricultor.nome }} · {{ p.municipio }} · {{ p.area_restauracao_ha|num:1 }} ha para restauração</div>
+        </a>
+        {% empty %}<div class="painel-corpo mudo">Nenhuma propriedade vinculada.</div>{% endfor %}
+      </div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Indicadores ambientais</h2></div>
+      <div class="painel-corpo">
+        <dl class="dados" style="grid-template-columns:1fr 1fr">
+          <div><dt>Área plantada</dt><dd>{{ plantado|num:1 }} de {{ pr.meta_area_ha|num:1 }} ha</dd></div>
+          <div><dt>Mudas plantadas</dt><dd>{{ mudas|num }} de {{ pr.meta_mudas|num }}</dd></div>
+          <div><dt>Estoque estimado</dt><dd>{% if carbono.estoque_tco2e is not None %}{{ carbono.estoque_tco2e|num:1 }} tCO₂e{% else %}indisponível{% endif %}</dd></div>
+          <div><dt>Remoção estimada</dt><dd>{% if carbono.remocao_tco2e is not None %}{{ carbono.remocao_tco2e|num:1 }} tCO₂e{% else %}indisponível{% endif %}</dd></div>
+        </dl>
+        <div style="margin-top:6px">{% natureza 'ESTIMADO' %}</div>
+        {% for n in ndvi %}<p class="pequeno" style="margin:10px 0 0">NDVI · {{ n.p.nome }}: {{ n.antes.ndvi_medio|num:2 }} ({{ n.antes.data|date:"m/Y" }}) → {{ n.depois.ndvi_medio|num:2 }} ({{ n.depois.data|date:"m/Y" }}) <span class="{% if n.delta >= 0 %}variacao-pos{% else %}variacao-neg{% endif %}">{% if n.delta >= 0 %}+{% endif %}{{ n.delta|num:2 }}</span></p>{% endfor %}
+        {% for pc in projetos_carbono %}<p class="pequeno" style="margin:10px 0 0">Projeto de carbono: <a href="{% url 'mercado:projeto' pc.pk %}">{{ pc.nome }}</a> · etapa {{ pc.etapa }} de 11</p>{% endfor %}
+      </div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Histórico de execução</h2>{% if u.e_admin or u.e_tecnico %}<a class="btn btn-p" href="{% url 'financiamento:marco_novo' pr.pk %}">{% icone 'mais' %}Marco</a>{% endif %}</div>
+      <div class="painel-corpo">{% if marcos %}<ul class="linha-tempo">{% for m in marcos %}<li><div class="quando">{{ m.data|date:"d/m/Y" }}</div><div class="oque">{{ m.titulo }} {% demo m %}</div><p>{{ m.descricao }}</p></li>{% endfor %}</ul>{% else %}<p class="mudo" style="margin:0">Nenhum marco registrado.</p>{% endif %}</div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Documentos</h2>{% if u.e_admin %}<a class="btn btn-p" href="{% url 'core:documento_novo' 'projeto' pr.pk %}">{% icone 'enviar' %}Enviar</a>{% endif %}</div>
+      <div class="painel-corpo sem-pad">{% for d in documentos %}<div style="padding:10px 18px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;gap:8px;align-items:center"><span>{{ d.titulo }}<small class="mudo" style="display:block">{{ d.get_categoria_display }}</small></span>{% if d.tem_arquivo %}<a class="btn btn-p" href="{% url 'core:documento_baixar' d.pk %}">{% icone 'baixar' %}</a>{% endif %}</div>{% empty %}<div class="painel-corpo mudo">Nenhum documento.</div>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+
+{% if form_aporte %}
+<dialog class="modal largo" id="modal-aporte" {% if abrir_aporte %}data-abrir-ao-carregar="1"{% endif %}>
+  <form method="post" action="{% url 'financiamento:aporte_novo' pr.pk %}" novalidate>{% csrf_token %}
+    <div class="modal-cab"><h2>Registrar aporte · {{ pr.nome }}</h2><button type="button" class="btn-icone" data-fechar aria-label="Fechar">{% icone 'x' %}</button></div>
+    <div class="modal-corpo">
+      <div class="aviso aviso-info mb">{% icone 'info' %}<p>Pendente para completar o projeto: <strong>{{ pr.valor_pendente|brl }}</strong>. A plataforma <strong>registra</strong> o apoio acordado em contrato ou termo próprio. Ela não movimenta dinheiro, não faz captação pública e não promete retorno financeiro.</p></div>
+      {% if u.e_investidor %}<p class="pequeno" style="margin:0 0 12px">Instituição: <strong>{{ u.instituicao }}</strong></p>{% endif %}
+      {% with form=form_aporte %}{% include "core/_form_campos.html" %}{% endwith %}
+    </div>
+    <div class="modal-rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn btn-primario" type="submit">{% icone 'check' %}Registrar aporte</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endwith %}
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () { const m = RestauraMapa.criar("mapa-projeto", { rolar: false }); RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { zoomMaximo: 13, margem: 0.3 }); })();
+</script>
+{% endblock %}

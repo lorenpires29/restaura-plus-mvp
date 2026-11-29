@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Plano de restauração · {{ p.nome }}{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{{ voltar }}">← Voltar</a></div>
+<div class="cab-pagina"><div><div class="sobre">{{ p.nome }} · {{ p.area_restauracao_ha|num:1 }} ha destinados à restauração</div><h1>{% if plano %}Editar plano{% else %}Novo plano de restauração{% endif %}</h1></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="painel"><div class="painel-corpo">{% include "core/_form_campos.html" %}</div></div>
+<div class="painel">
+  <div class="painel-cab"><h2>Espécies e mudas planejadas</h2><span class="mudo">linhas em branco são ignoradas</span></div>
+  <div class="painel-corpo">
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="erros-gerais">{{ formset.non_form_errors }}</div>{% endif %}
+    <div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Espécie</th><th style="width:200px">Mudas</th><th style="width:90px">Remover</th></tr></thead><tbody>
+    {% for f in formset %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <td>{{ f.especie }}{% for e in f.especie.errors %}<div style="color:var(--perigo);font-size:12px">{{ e }}</div>{% endfor %}</td>
+      <td>{{ f.quantidade_mudas }}{% for e in f.quantidade_mudas.errors %}<div style="color:var(--perigo);font-size:12px">{{ e }}</div>{% endfor %}</td>
+      <td class="centro">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="form-acoes"><a class="btn" href="{{ voltar }}">Cancelar</a><button class="btn btn-primario" type="submit">{% icone 'check' %}Salvar plano</button></div>
+  </div>
+</div>
+</form>
+{% endblock %}

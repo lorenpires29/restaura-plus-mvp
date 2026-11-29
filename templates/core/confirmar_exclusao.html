@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Excluir{% endblock %}
+{% block conteudo %}
+<div class="painel" style="max-width:560px">
+  <div class="painel-cab"><h2>Excluir {{ tipo }}</h2></div>
+  <div class="painel-corpo">
+    <p>Confirma a exclusão de <strong>{{ objeto }}</strong>? A ação fica registrada no histórico e não pode ser desfeita.</p>
+    <form method="post">{% csrf_token %}
+      <div class="form-acoes"><a class="btn" href="{{ voltar }}">Cancelar</a><button class="btn btn-perigo-cheio" type="submit">{% icone 'excluir' %}Excluir</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

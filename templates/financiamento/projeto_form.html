@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{% if pr %}Editar {{ pr.nome }}{% else %}Novo projeto{% endif %}{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{{ voltar }}">← Voltar</a></div>
+<div class="cab-pagina"><div><div class="sobre">Módulo 04 · Projeto de restauração</div><h1>{% if pr %}Editar {{ pr.nome }}{% else %}Novo projeto de restauração{% endif %}</h1>
+<p class="sub">Ao publicar, o projeto aparece como oportunidade para as instituições cadastradas. Não há captação pública.</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="painel"><div class="painel-corpo">{% include "core/_form_campos.html" %}</div></div>
+<div class="painel">
+  <div class="painel-cab"><h2>Plano de aplicação dos recursos</h2><span class="mudo">soma não pode passar do valor solicitado</span></div>
+  <div class="painel-corpo">
+    {{ formset.management_form }}
+    <div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th style="width:30%">Finalidade</th><th>Descrição</th><th style="width:180px">Valor previsto (R$)</th><th style="width:80px">Remover</th></tr></thead><tbody>
+    {% for f in formset %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <td>{{ f.finalidade }}{% for e in f.finalidade.errors %}<div style="color:var(--perigo);font-size:12px">{{ e }}</div>{% endfor %}</td>
+      <td>{{ f.descricao }}{% for e in f.descricao.errors %}<div style="color:var(--perigo);font-size:12px">{{ e }}</div>{% endfor %}</td>
+      <td>{{ f.valor_previsto }}{% for e in f.valor_previsto.errors %}<div style="color:var(--perigo);font-size:12px">{{ e }}</div>{% endfor %}</td>
+      <td class="centro">{% if f.instance.pk %}{{ f.DELETE }}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="form-acoes"><a class="btn" href="{{ voltar }}">Cancelar</a><button class="btn btn-primario" type="submit">{% icone 'check' %}Salvar projeto</button></div>
+  </div>
+</div>
+</form>
+{% endblock %}

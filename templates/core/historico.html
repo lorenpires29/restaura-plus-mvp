@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Histórico de alterações{% endblock %}{% block titulo_topo %}Histórico de alterações{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Rastreabilidade</div><h1>Histórico de alterações</h1><p class="sub">Toda criação, alteração, exclusão, mudança de status e acesso a documento confidencial fica registrada com autor e data.</p></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar registro, tipo ou usuário"></div>
+    <select name="acao"><option value="">Todas as ações</option>{% for v, r in acoes %}<option value="{{ v }}" {% if filtros_ativos.acao == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} registro{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela compacta">
+    <thead><tr><th>Data</th><th>Usuário</th><th>Ação</th><th>Tipo</th><th>Registro</th><th>Detalhes</th></tr></thead>
+    <tbody>{% for h in objetos %}
+      <tr><td class="num mudo">{{ h.data|date:"d/m/Y H:i" }}</td><td>{{ h.usuario|default:"sistema" }}</td><td>{{ h.get_acao_display }}</td><td>{{ h.modelo|capfirst }}</td><td class="principal-cel">{{ h.objeto_repr }}</td><td class="mudo">{{ h.detalhes|default:"" }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Sem registros" "" "historico" %}{% endif %}
+</div>
+{% endblock %}

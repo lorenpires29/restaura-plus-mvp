@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Alertas e ocorrências{% endblock %}{% block titulo_topo %}Alertas e ocorrências{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 02 · Monitoramento</div><h1>Alertas e ocorrências</h1><p class="sub">Possíveis focos de calor, alterações na cobertura vegetal, necessidades de vistoria e ocorrências de campo, com o histórico de tratamento.</p></div>
+  <div class="acoes"><a class="btn btn-primario" href="{% url 'monitoramento:alerta_novo' %}">{% icone 'mais' %}Registrar ocorrência</a></div>
+</div>
+<div class="kpis mb">
+  <div class="kpi"><div class="kpi-rotulo">Novos</div><div class="kpi-valor" style="color:var(--perigo)">{{ resumo.NOVO }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Em acompanhamento</div><div class="kpi-valor" style="color:var(--aviso)">{{ resumo.EM_ACOMPANHAMENTO }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Resolvidos</div><div class="kpi-valor">{{ resumo.RESOLVIDO }}</div></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar alerta ou propriedade"></div>
+    <select name="tipo"><option value="">Todos os tipos</option>{% for v, r in tipos %}<option value="{{ v }}" {% if filtros_ativos.tipo == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="status"><option value="">Todos os status</option>{% for v, r in status_opcoes %}<option value="{{ v }}" {% if filtros_ativos.status == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="prioridade"><option value="">Qualquer prioridade</option>{% for v, r in prioridades %}<option value="{{ v }}" {% if filtros_ativos.prioridade == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <select name="fonte"><option value="">Todas as fontes</option>{% for v, r in fontes %}<option value="{{ v }}" {% if filtros_ativos.fonte == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    {% if q or filtros_ativos %}<a class="btn btn-texto btn-p" href="{% url 'monitoramento:alertas' %}">Limpar</a>{% endif %}
+    <span class="total">{{ total }} alerta{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Alerta</th><th>Propriedade</th><th>Tipo</th><th>Data</th><th>Fonte</th><th>Prioridade</th><th>Status</th></tr></thead>
+    <tbody>{% for a in objetos %}
+      <tr>
+        <td class="principal-cel"><a href="{% url 'monitoramento:alerta' a.pk %}">{{ a.titulo }}</a> {% demo a %}</td>
+        <td>{{ a.propriedade }}</td>
+        <td>{{ a.get_tipo_display }}</td>
+        <td class="num">{{ a.data|date:"d/m/Y" }}</td>
+        <td>{{ a.get_fonte_display }}</td>
+        <td>{% selo a.prioridade a.get_prioridade_display %}</td>
+        <td>{% selo a.status a.get_status_display %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum alerta encontrado" "Ajuste os filtros ou registre uma ocorrência de campo." "check" %}{% endif %}
+</div>
+{% endblock %}

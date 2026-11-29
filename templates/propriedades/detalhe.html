@@ -1,0 +1,293 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ p.nome }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'propriedades:lista' %}">Propriedades</a> / <strong>{{ p.nome }}</strong>{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div>
+    <div class="sobre">Módulo 01 · Propriedade</div>
+    <h1>{{ p.nome }} {% demo p %}</h1>
+    <p class="sub">{{ p.municipio }}/{{ p.uf }} · {{ p.get_bioma_display }} · {{ p.area_total_ha|num }} ha · responsável: {{ p.agricultor.nome }}</p>
+    <div style="margin-top:8px">{% selo p.status p.get_status_display %}</div>
+  </div>
+  <div class="acoes">
+    {% if request.user.e_admin %}<button class="btn" data-abrir-modal="modal-status">{% icone 'historico' %}Mudar status</button>{% endif %}
+    {% if not request.user.e_investidor %}<a class="btn" href="{% url 'relatorios:propriedade' p.pk %}">{% icone 'relatorio' %}Relatório PDF</a>{% endif %}
+    {% if pode_editar %}<a class="btn btn-primario" href="{% url 'propriedades:editar' p.pk %}">{% icone 'editar' %}Editar</a>{% endif %}
+  </div>
+</div>
+
+<nav class="abas" aria-label="Seções da propriedade">
+  {% for chave, rotulo in abas %}
+    <a href="?aba={{ chave }}" class="{% if aba == chave %}ativa{% endif %}">{{ rotulo }}{% with n=contagens|get:chave %}{% if n %}<span class="contagem">{{ n }}</span>{% endif %}{% endwith %}</a>
+  {% endfor %}
+</nav>
+
+{% if aba == "visao" %}
+<div class="grade g-2-1">
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Dados da propriedade</h2></div>
+      <div class="painel-corpo">
+        <dl class="dados">
+          <div><dt>Responsável</dt><dd>{{ p.agricultor.nome }}</dd></div>
+          <div><dt>CPF/CNPJ</dt><dd>{% if ver_pessoais %}{{ p.agricultor.cpf_cnpj }}{% else %}<span class="restrito">{% icone 'cadeado' %}{{ p.agricultor.cpf_cnpj|mascarar }} · restrito</span>{% endif %}</dd></div>
+          <div><dt>Contato</dt><dd>{% if ver_pessoais %}{{ p.agricultor.telefone|default:"—" }}{% else %}<span class="restrito">{% icone 'cadeado' %}restrito</span>{% endif %}</dd></div>
+          <div><dt>Perfil produtivo</dt><dd>{{ p.agricultor.get_tipo_produtor_display }}</dd></div>
+          <div><dt>Município</dt><dd>{{ p.municipio }}/{{ p.uf }}</dd></div>
+          <div><dt>Coordenadas</dt><dd class="num">{{ p.latitude|default:"—" }}, {{ p.longitude|default:"—" }}</dd></div>
+          <div><dt>Código do CAR</dt><dd>{{ p.codigo_car|default:"não informado" }}</dd></div>
+          <div><dt>Técnicos</dt><dd>{% for t in p.tecnicos.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% empty %}nenhum atribuído{% endfor %}</dd></div>
+        </dl>
+        {% if p.descricao %}<hr><p style="margin:0">{{ p.descricao|linebreaksbr }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="painel">
+      <div class="painel-cab"><h2>Uso da área</h2><span class="mudo">{{ p.area_total_ha|num }} ha declarados{% if p.area_poligono_ha %} · polígono: {{ p.area_poligono_ha|num:1 }} ha{% endif %}</span></div>
+      <div class="painel-corpo">
+        <div class="composicao" style="height:16px">
+          <span class="cor-veg" style="width:{{ p.area_vegetacao_ha|percentual_de:p.area_total_ha }}%"></span>
+          <span class="cor-deg" style="width:{{ p.area_degradada_ha|percentual_de:p.area_total_ha }}%"></span>
+          <span class="cor-out" style="width:{{ p.area_outros_usos_ha|percentual_de:p.area_total_ha }}%"></span>
+        </div>
+        <div class="legenda"><span><i class="cor-veg"></i>Vegetação nativa {{ p.area_vegetacao_ha|num:1 }} ha</span><span><i class="cor-deg"></i>Degradada {{ p.area_degradada_ha|num:1 }} ha</span><span><i class="cor-out"></i>Outros usos {{ p.area_outros_usos_ha|num:1 }} ha</span></div>
+        <div class="kpis mt">
+          <div class="kpi"><div class="kpi-rotulo">Destinada à restauração</div><div class="kpi-valor">{{ p.area_restauracao_ha|num:1 }}<small>ha</small></div></div>
+          <div class="kpi destaque"><div class="kpi-rotulo">Já plantada</div><div class="kpi-valor">{{ plantado|num:1 }}<small>ha</small></div><div class="barra" style="margin-top:8px"><span style="width:{{ plantado|percentual_de:p.area_restauracao_ha }}%"></span></div></div>
+          <div class="kpi"><div class="kpi-rotulo">Mudas plantadas</div><div class="kpi-valor">{{ p.mudas_plantadas|num }}</div><div class="kpi-nota">de {{ p.mudas_planejadas|num }} planejadas</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="painel">
+      <div class="painel-cab"><h2>Fotografias</h2>{% if pode_campo %}<a class="btn btn-p" href="{% url 'monitoramento:evidencia_nova' p.pk %}">{% icone 'foto' %}Enviar foto</a>{% endif %}</div>
+      <div class="painel-corpo">
+        {% if fotos %}<div class="galeria">{% for f in fotos %}<figure><a href="{{ f.imagem.url }}" target="_blank" rel="noopener"><img src="{{ f.imagem.url }}" alt="{{ f.legenda }}" loading="lazy"></a><figcaption>{{ f.legenda }} {% demo f %}<small>{{ f.get_tipo_display }} · {{ f.data|date:"d/m/Y" }}</small></figcaption></figure>{% endfor %}</div>
+        {% else %}{% vazio "Nenhuma fotografia" "Fotos da propriedade e de vistorias aparecem aqui." "foto" %}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Projetos</h2></div>
+      <div class="painel-corpo">
+        {% for pr in projetos %}<div style="padding:6px 0"><a href="{% url 'financiamento:projeto' pr.pk %}" style="font-weight:600">{{ pr.nome }}</a><div>{% selo pr.status pr.get_status_display %}</div></div>
+        {% empty %}<p class="mudo" style="margin:0">Ainda não participa de projeto de restauração.</p>{% endfor %}
+        <div class="aviso aviso-neutro mt">{% icone 'info' %}<p>Aprovação para participar da plataforma <strong>não</strong> é aprovação para certificação de carbono. A certificação depende de validação e verificação independentes.</p></div>
+      </div>
+    </div>
+    <div class="painel">
+      <div class="painel-cab"><h2>Histórico de atividades</h2></div>
+      <div class="painel-corpo">
+        {% if atividade_form %}
+        <details style="margin-bottom:14px"><summary class="btn btn-p" style="list-style:none">{% icone 'mais' %}Registrar atividade</summary>
+          <form method="post" action="{% url 'propriedades:atividade_nova' p.pk %}" style="margin-top:12px">{% csrf_token %}
+            {% for campo in atividade_form %}{% include "core/_campo.html" %}{% endfor %}
+            <button class="btn btn-primario btn-p" type="submit">Salvar atividade</button>
+          </form>
+        </details>
+        {% endif %}
+        {% if atividades %}<ul class="linha-tempo">{% for a in atividades %}<li><div class="quando">{{ a.data|date:"d/m/Y" }}{% if a.responsavel %} · {{ a.responsavel }}{% endif %}</div><div class="oque">{{ a.get_tipo_display }} {% demo a %}</div><p>{{ a.descricao }}</p></li>{% endfor %}</ul>
+        {% else %}<p class="mudo" style="margin:0">Nenhuma atividade registrada.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% elif aba == "mapa" %}
+<div class="painel">
+  <div class="painel-cab"><h2>Delimitação e uso do solo</h2>
+    <div class="acoes">{% if pode_tecnico or request.user.e_admin %}<a class="btn btn-p" href="{% url 'propriedades:zona_nova' p.pk %}">{% icone 'camadas' %}Adicionar zona</a>{% endif %}{% if pode_editar %}<a class="btn btn-p" href="{% url 'propriedades:editar' p.pk %}">{% icone 'editar' %}Editar polígono</a>{% endif %}</div>
+  </div>
+  <div class="mapa-wrap"><div id="mapa-prop" class="mapa alto"></div><div class="mapa-aviso">Use o controle de camadas (canto superior direito) para ligar ou desligar uso do solo e alertas.</div></div>
+  <div class="painel-corpo">
+    <div class="legenda" style="margin:0"><span><i class="cor-veg"></i>Vegetação nativa</span><span><i class="cor-deg"></i>Área degradada</span><span><i class="cor-rest"></i>Em restauração</span><span><i class="cor-app"></i>APP</span><span><i class="cor-prod"></i>Produção</span></div>
+    {% if not p.geometria %}<div class="aviso aviso-atencao mt">{% icone 'alerta' %}<p>Propriedade sem polígono. Sem a delimitação, não há cruzamento automático com focos de calor nem consulta ao Sentinel-2.</p></div>{% endif %}
+  </div>
+</div>
+
+{% elif aba == "diagnostico" %}
+<div class="cab-pagina" style="margin-bottom:12px"><h2>Diagnóstico ambiental</h2>{% if pode_tecnico %}<div class="acoes"><a class="btn btn-primario" href="{% url 'propriedades:diagnostico_novo' p.pk %}">{% icone 'mais' %}Novo diagnóstico</a><a class="btn" href="{% url 'relatorios:diagnostico' p.pk %}">{% icone 'relatorio' %}PDF</a></div>{% endif %}</div>
+{% for d in diagnosticos %}
+<div class="painel">
+  <div class="painel-cab"><h2>Diagnóstico de {{ d.data|date:"d/m/Y" }} {% demo d %}</h2><div class="acoes">{% selo d.nivel_degradacao d.get_nivel_degradacao_display %}<span class="mudo">responsável: {{ d.responsavel|default:"—" }}</span>{% if pode_tecnico %}<a class="btn btn-p" href="{% url 'propriedades:diagnostico_editar' p.pk d.pk %}">{% icone 'editar' %}Editar</a>{% endif %}</div></div>
+  <div class="painel-corpo">
+    <dl class="dados" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div><dt>Nível de degradação</dt><dd>{{ d.get_nivel_degradacao_display }}</dd></div>
+      <div><dt>Potencial de regeneração natural</dt><dd>{{ d.get_potencial_regeneracao_display }}</dd></div>
+      <div><dt>Condição do solo</dt><dd>{{ d.solo|linebreaksbr }}</dd></div>
+      <div><dt>Recursos hídricos</dt><dd>{{ d.recursos_hidricos|default:"—"|linebreaksbr }}</dd></div>
+      <div><dt>Vegetação remanescente</dt><dd>{{ d.vegetacao_remanescente|default:"—"|linebreaksbr }}</dd></div>
+      <div><dt>Histórico de uso</dt><dd>{{ d.historico_uso|default:"—"|linebreaksbr }}</dd></div>
+      <div><dt>Histórico de fogo</dt><dd>{{ d.historico_fogo|default:"—"|linebreaksbr }}</dd></div>
+    </dl>
+    <div class="aviso aviso-info mt">{% icone 'info' %}<p><strong>Recomendações:</strong> {{ d.recomendacoes|linebreaksbr }}</p></div>
+  </div>
+</div>
+{% empty %}
+<div class="painel">{% if pode_tecnico %}{% url 'propriedades:diagnostico_novo' p.pk as u_d %}{% vazio "Sem diagnóstico ambiental" "O diagnóstico de campo orienta o plano de restauração." "vistoria" u_d "Registrar diagnóstico" %}{% else %}{% vazio "Sem diagnóstico ambiental" "O diagnóstico é feito pelo técnico responsável." "vistoria" %}{% endif %}</div>
+{% endfor %}
+
+{% elif aba == "plano" %}
+<div class="cab-pagina" style="margin-bottom:12px"><h2>Plano de restauração</h2><div class="acoes">{% if pode_tecnico or request.user.e_admin %}<a class="btn btn-primario" href="{% url 'propriedades:plano_novo' p.pk %}">{% icone 'mais' %}Novo plano</a>{% endif %}{% if not request.user.e_investidor %}<a class="btn" href="{% url 'relatorios:plano' p.pk %}">{% icone 'relatorio' %}PDF</a>{% endif %}</div></div>
+{% for pl in planos %}
+<div class="painel">
+  <div class="painel-cab"><h2>{{ pl.titulo }} {% demo pl %}</h2><div class="acoes">{% selo pl.status pl.get_status_display %}{% if pode_tecnico or request.user.e_admin %}<a class="btn btn-p" href="{% url 'propriedades:plano_editar' p.pk pl.pk %}">{% icone 'editar' %}Editar</a>{% endif %}</div></div>
+  <div class="painel-corpo">
+    <dl class="dados">
+      <div><dt>Modelo</dt><dd>{{ pl.get_modelo_display }}</dd></div>
+      <div><dt>Área do plano</dt><dd>{{ pl.area_ha|num:1 }} ha</dd></div>
+      <div><dt>Período</dt><dd>{{ pl.data_inicio|date:"m/Y"|default:"—" }} a {{ pl.data_fim|date:"m/Y"|default:"—" }}</dd></div>
+      <div><dt>Custo estimado</dt><dd>{{ pl.custo_estimado|brl }}</dd></div>
+      <div><dt>Mudas planejadas</dt><dd>{{ pl.total_mudas|num }}</dd></div>
+    </dl>
+    <p style="margin-top:14px"><strong>Objetivo.</strong> {{ pl.objetivo }}</p>
+    {% if pl.cronograma %}<p><strong>Cronograma.</strong> {{ pl.cronograma|linebreaksbr }}</p>{% endif %}
+    <div class="tabela-wrap mt"><table class="tabela compacta">
+      <thead><tr><th>Espécie</th><th>Grupo</th><th>Uso produtivo</th><th class="direita">Mudas planejadas</th></tr></thead>
+      <tbody>{% for e in pl.especies.all %}<tr><td class="principal-cel">{{ e.especie.nome_popular }}<small><em>{{ e.especie.nome_cientifico }}</em></small></td><td>{{ e.especie.get_grupo_display }}</td><td>{{ e.especie.uso_produtivo|default:"—" }}</td><td class="direita num">{{ e.quantidade_mudas|num }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="mudo">Nenhuma espécie no plano.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</div>
+{% empty %}
+<div class="painel">{% vazio "Sem plano de restauração" "O plano define modelo, área, espécies e cronograma." "folha" %}</div>
+{% endfor %}
+<div class="painel">
+  <div class="painel-cab"><h2>Plantios realizados</h2>{% if pode_campo %}<a class="btn btn-p" href="{% url 'carbono:plantio_novo' %}?propriedade={{ p.pk }}">{% icone 'mais' %}Registrar plantio</a>{% endif %}</div>
+  {% if plantios %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th>Espécie</th><th class="direita">Mudas</th><th class="direita">Área</th><th>Executado por</th></tr></thead>
+  <tbody>{% for pt in plantios %}<tr><td class="num">{{ pt.data|date:"d/m/Y" }}</td><td>{{ pt.especie.nome_popular }} {% demo pt %}</td><td class="direita num">{{ pt.quantidade|num }}</td><td class="direita num">{{ pt.area_ha|num:2 }} ha</td><td>{{ pt.responsavel|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhum plantio registrado" "" "folha" %}{% endif %}
+</div>
+
+{% elif aba == "monitoramento" %}
+<div class="grade g-2-1">
+  <div class="painel">
+    <div class="painel-cab"><h2>Índice de vegetação (NDVI)</h2><a class="btn btn-p" href="{% url 'monitoramento:consulta_satelite' p.pk %}">{% icone 'satelite' %}Consultar Sentinel-2</a></div>
+    <div class="painel-corpo">
+      <div class="grafico"><canvas id="g-ndvi"></canvas></div>
+      <div class="aviso aviso-neutro mt">{% icone 'info' %}<p>O NDVI indica vigor e cobertura da vegetação. <strong>Não é medida de carbono.</strong> Leituras com muitas nuvens devem ser desconsideradas.</p></div>
+    </div>
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Comparação de períodos</h2></div>
+    <div class="painel-corpo">
+      {% if comparacao %}
+      <div class="comparacao" style="grid-template-columns:1fr">
+        <div class="lado"><div class="mudo pequeno">{{ comparacao.antes.data|date:"d/m/Y" }} · {{ comparacao.antes.get_fonte_display }}</div><div class="valor-grande">{{ comparacao.antes.ndvi_medio|num:2 }}</div><div class="mudo pequeno">cobertura {{ comparacao.antes.cobertura_vegetal_pct|pct }}</div></div>
+        <div class="lado"><div class="mudo pequeno">{{ comparacao.depois.data|date:"d/m/Y" }} · {{ comparacao.depois.get_fonte_display }}</div><div class="valor-grande">{{ comparacao.depois.ndvi_medio|num:2 }}</div><div class="mudo pequeno">cobertura {{ comparacao.depois.cobertura_vegetal_pct|pct }}</div></div>
+      </div>
+      <p style="margin:12px 0 0">Variação: <span class="{% if comparacao.delta >= 0 %}variacao-pos{% else %}variacao-neg{% endif %}">{% if comparacao.delta >= 0 %}+{% endif %}{{ comparacao.delta|num:2 }}</span> no NDVI médio. <a href="{% url 'monitoramento:comparar' p.pk %}">Comparar outras datas →</a></p>
+      {% else %}<p class="mudo" style="margin:0">São necessárias ao menos duas leituras.</p>{% endif %}
+    </div>
+  </div>
+</div>
+<div class="painel mt">
+  <div class="painel-cab"><h2>Histórico de monitoramento</h2><span class="mudo">{{ leituras|length }} leitura{{ leituras|length|pluralize }}</span></div>
+  {% if leituras %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th class="direita">NDVI médio</th><th class="direita">NDVI restauração</th><th class="direita">Cobertura</th><th class="direita">Nuvens</th><th>Fonte</th><th>Observação</th></tr></thead>
+  <tbody>{% for l in leituras %}<tr><td class="num">{{ l.data|date:"d/m/Y" }}</td><td class="direita num">{{ l.ndvi_medio|num:3 }}</td><td class="direita num">{{ l.ndvi_area_restauracao|num:3 }}</td><td class="direita num">{{ l.cobertura_vegetal_pct|pct }}</td><td class="direita num" {% if l.nuvens_alta %}style="color:var(--aviso)"{% endif %}>{{ l.nuvens_pct|pct }}</td><td>{% if l.demonstrativo %}<span class="selo-demo">Demonstração</span>{% else %}{{ l.get_fonte_display }}{% endif %}</td><td class="mudo">{{ l.observacao }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Sem leituras de vegetação" "Configure o Sentinel-2 para obter leituras reais por polígono." "satelite" %}{% endif %}
+</div>
+<div class="grade g-2 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Alertas e ocorrências</h2>{% if pode_campo %}<a class="btn btn-p" href="{% url 'monitoramento:alerta_novo' %}?propriedade={{ p.pk }}">{% icone 'mais' %}Registrar</a>{% endif %}</div>
+    <div class="painel-corpo sem-pad">{% for a in alertas %}<a href="{% url 'monitoramento:alerta' a.pk %}" style="display:block;padding:10px 18px;border-bottom:1px solid var(--borda);color:inherit"><div style="display:flex;justify-content:space-between">{% selo a.status a.get_status_display %}<span class="mudo pequeno">{{ a.data|date:"d/m/Y" }}</span></div><div style="font-weight:600;margin-top:4px">{{ a.titulo }}</div><div class="mudo pequeno">{{ a.get_tipo_display }} · {{ a.get_fonte_display }}</div></a>{% empty %}{% vazio "Nenhum alerta" "" "check" %}{% endfor %}</div>
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Visitas técnicas</h2>{% if pode_tecnico %}<a class="btn btn-p" href="{% url 'monitoramento:visita_nova' %}?propriedade={{ p.pk }}">{% icone 'mais' %}Registrar</a>{% endif %}</div>
+    <div class="painel-corpo">{% if visitas %}<ul class="linha-tempo">{% for v in visitas %}<li><div class="quando">{{ v.data|date:"d/m/Y" }} · {{ v.tecnico|default:"—" }}</div><div class="oque">{{ v.get_objetivo_display }} {% demo v %}</div><p>{{ v.observacoes|truncatechars:180 }}</p></li>{% endfor %}</ul>{% else %}<p class="mudo" style="margin:0">Nenhuma visita registrada.</p>{% endif %}</div>
+  </div>
+</div>
+
+{% elif aba == "carbono" %}
+<div class="quadro-natureza">
+  <div>{% natureza 'ESTIMADO' %}<div class="valor">{% if estimativa and estimativa.disponivel %}{{ estimativa.estoque_tco2e|num:1 }} <small>tCO₂e</small>{% else %}—{% endif %}</div><p>{% if estimativa %}{{ estimativa.get_situacao_display }} · inventário de {{ estimativa.data_referencia|date:"d/m/Y" }}{% else %}Sem inventário de campo.{% endif %}</p></div>
+  <div>{% natureza 'VERIFICADO' %}<div class="valor">—</div><p>Verificação é feita por projeto de carbono, por entidade independente.</p></div>
+  <div>{% natureza 'EMITIDO' %}<div class="valor">—</div><p>Créditos só existem após emissão no registro oficial.</p></div>
+  <div>{% natureza 'COMERCIALIZADO' %}<div class="valor">—</div><p>Sem créditos emitidos, não há comercialização.</p></div>
+</div>
+{% if estimativa and estimativa.mensagem %}<div class="aviso aviso-neutro mt">{% icone 'info' %}<p>{{ estimativa.mensagem|linebreaksbr }}</p></div>{% endif %}
+<div class="grade g-2 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Estimativas por inventário</h2><a class="btn btn-p" href="{% url 'relatorios:carbono' p.pk %}">{% icone 'relatorio' %}Relatório preliminar</a></div>
+    {% if estimativas %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th>Situação</th><th class="direita">Biomassa</th><th class="direita">Estoque</th><th class="direita">Remoção</th></tr></thead>
+    <tbody>{% for e in estimativas %}<tr><td class="num">{{ e.data_referencia|date:"d/m/Y" }}</td><td>{{ e.get_situacao_display }}</td><td class="direita num">{{ e.biomassa_t_ha|num:1 }} t/ha</td><td class="direita num">{{ e.estoque_tco2e|num:1 }} tCO₂e</td><td class="direita num">{% if e.remocao_tco2e is not None %}{{ e.remocao_tco2e|num:1 }} tCO₂e{% else %}<span class="mudo">indisponível</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% vazio "Sem estimativas" "A estimativa nasce de um inventário de campo com DAP e altura das árvores." "carbono" %}{% endif %}
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Inventários de campo</h2>{% if pode_tecnico %}<a class="btn btn-p" href="{% url 'carbono:inventario_novo' %}?propriedade={{ p.pk }}">{% icone 'mais' %}Novo inventário</a>{% endif %}</div>
+    {% if inventarios %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th>Responsável</th><th class="direita">Árvores</th><th class="direita">Amostrado</th></tr></thead>
+    <tbody>{% for i in inventarios %}<tr><td><a href="{% url 'carbono:inventario' i.pk %}">{{ i.data|date:"d/m/Y" }}</a> {% demo i %}</td><td>{{ i.responsavel|default:"—" }}</td><td class="direita num">{{ i.medicoes.count }}</td><td class="direita num">{{ i.area_amostrada_ha|num:2 }} ha</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% vazio "Nenhum inventário" "" "regua" %}{% endif %}
+  </div>
+</div>
+<div class="painel mt">
+  <div class="painel-cab"><h2>Projetos de carbono e direitos</h2></div>
+  <div class="painel-corpo">
+    {% for pc in projetos_carbono %}<p style="margin:0 0 6px"><a href="{% url 'mercado:projeto' pc.pk %}" style="font-weight:600">{{ pc.nome }}</a> · {{ pc.padrao }} · etapa {{ pc.etapa }}: {{ pc.get_etapa_display }}</p>{% empty %}<p class="mudo" style="margin:0 0 6px">Não faz parte de projeto de carbono.</p>{% endfor %}
+    {% for c in contratos %}<p class="mudo" style="margin:0">Contrato de direitos ({{ c.projeto }}): {% selo c.status c.get_status_display %} · participação do agricultor {{ c.percentual_agricultor|num:0 }}%</p>{% endfor %}
+  </div>
+</div>
+
+{% elif aba == "documentos" %}
+<div class="painel">
+  <div class="painel-cab"><h2>Documentos</h2>{% if pode_editar %}<a class="btn btn-primario btn-p" href="{% url 'core:documento_novo' 'propriedade' p.pk %}">{% icone 'enviar' %}Enviar documento</a>{% endif %}</div>
+  {% include "propriedades/_documentos.html" %}
+</div>
+
+{% elif aba == "investimentos" %}
+<div class="kpis">
+  <div class="kpi destaque"><div class="kpi-rotulo">{% if request.user.e_investidor %}Seus aportes para esta propriedade{% else %}Aportes direcionados à propriedade{% endif %}</div><div class="kpi-valor">{{ total_aportes|brl }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Desembolsos aplicados na propriedade</div><div class="kpi-valor">{{ total_desembolsos|brl }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Projetos</div><div class="kpi-valor">{{ projetos|length }}</div></div>
+</div>
+<div class="grade g-2 mt">
+  <div class="painel">
+    <div class="painel-cab"><h2>Aportes</h2></div>
+    {% if aportes %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th>Instituição</th><th>Finalidade</th><th class="direita">Valor</th></tr></thead>
+    <tbody>{% for a in aportes %}<tr><td class="num">{{ a.data|date:"d/m/Y" }}</td><td>{{ a.instituicao }} {% demo a %}</td><td>{{ a.get_finalidade_display }}</td><td class="direita num">{{ a.valor|brl }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% vazio "Nenhum aporte direcionado" "Aportes podem ser registrados no projeto como um todo." "aporte" %}{% endif %}
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Aplicação dos recursos</h2></div>
+    {% if desembolsos %}<div class="tabela-wrap"><table class="tabela compacta"><thead><tr><th>Data</th><th>Descrição</th><th>Finalidade</th><th class="direita">Valor</th></tr></thead>
+    <tbody>{% for d in desembolsos %}<tr><td class="num">{{ d.data|date:"d/m/Y" }}</td><td>{{ d.descricao }} {% demo d %}</td><td>{{ d.get_finalidade_display }}</td><td class="direita num">{{ d.valor|brl }}</td></tr>{% endfor %}</tbody></table></div>
+    {% else %}{% vazio "Nenhum desembolso" "" "financiamento" %}{% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% if request.user.e_admin %}
+<dialog class="modal" id="modal-status">
+  <form method="post" action="{% url 'propriedades:status' p.pk %}">{% csrf_token %}
+    <div class="modal-cab"><h2>Mudar status da propriedade</h2><button type="button" class="btn-icone" data-fechar aria-label="Fechar">{% icone 'x' %}</button></div>
+    <div class="modal-corpo">
+      {% with form=status_form %}{% for campo in form %}{% include "core/_campo.html" %}{% endfor %}{% endwith %}
+      <div class="aviso aviso-info">{% icone 'info' %}<p>“Aprovada para participação” libera a propriedade para projetos de restauração. Não equivale a aprovação para certificação de carbono.</p></div>
+    </div>
+    <div class="modal-rodape"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn btn-primario" type="submit">Confirmar</button></div>
+  </form>
+</dialog>
+{% endif %}
+{{ mapa|json_script:"dados-mapa" }}
+{% if serie_ndvi %}{{ serie_ndvi|json_script:"dados-ndvi" }}{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  if (document.getElementById("mapa-prop")) {
+    const m = RestauraMapa.criar("mapa-prop");
+    RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { zoomMaximo: 16, margem: 0.1 });
+  }
+  const s = RestauraGrafico.dados("dados-ndvi");
+  if (s) {
+    RestauraGrafico.criar("g-ndvi", { type: "line", data: { labels: s.rotulos, datasets: [
+      { label: "NDVI médio da propriedade", data: s.ndvi, borderColor: "#22603f", backgroundColor: "#22603f" },
+      { label: "NDVI na área em restauração", data: s.ndvi_rest, borderColor: "#8aa31a", backgroundColor: "#b9d531", spanGaps: true } ] },
+      options: { scales: { y: { min: 0, max: 1, ticks: { callback: (v) => v.toFixed(1).replace(".", ",") } } } } }, "Sem leituras de vegetação.");
+  }
+})();
+</script>
+{% endblock %}

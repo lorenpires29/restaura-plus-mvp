@@ -1,0 +1,13 @@
+{% if pagina.paginator.num_pages > 1 %}
+<div class="paginacao">
+  <span>Mostrando {{ pagina.start_index }}–{{ pagina.end_index }} de {{ pagina.paginator.count }}</span>
+  <div class="paginas">
+    {% if pagina.has_previous %}<a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&{% endif %}pagina={{ pagina.previous_page_number }}" aria-label="Anterior">‹</a>{% endif %}
+    {% for n in pagina.paginator.page_range %}
+      {% if n == pagina.number %}<span class="atual">{{ n }}</span>
+      {% elif n > pagina.number|add:'-3' and n < pagina.number|add:'3' %}<a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&{% endif %}pagina={{ n }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if pagina.has_next %}<a href="?{% if query_sem_pagina %}{{ query_sem_pagina }}&{% endif %}pagina={{ pagina.next_page_number }}" aria-label="Próxima">›</a>{% endif %}
+  </div>
+</div>
+{% endif %}

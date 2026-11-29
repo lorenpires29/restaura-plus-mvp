@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Inventário · {{ inv.propriedade }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'carbono:inventarios' %}">Inventários</a> / <strong>{{ inv.propriedade }} · {{ inv.data|date:"d/m/Y" }}</strong>{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Inventário de campo</div><h1>{{ inv.propriedade }} · {{ inv.data|date:"d/m/Y" }} {% demo inv %}</h1>
+  <p class="sub">{{ inv.numero_parcelas }} parcela{{ inv.numero_parcelas|pluralize }} · {{ inv.area_amostrada_ha|num:2 }} ha amostrados representando {{ inv.area_representada_ha|num:1 }} ha · responsável {{ inv.responsavel|default:"—" }}</p></div>
+  <div class="acoes">
+    <a class="btn" href="{% url 'relatorios:inventario' inv.pk %}">{% icone 'relatorio' %}PDF do inventário</a>
+    {% if pode %}<form method="post" action="{% url 'carbono:recalcular' inv.pk %}">{% csrf_token %}<button class="btn btn-primario" type="submit">{% icone 'carbono' %}Recalcular estimativa</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="grade g-2-1">
+  <div class="painel">
+    <div class="painel-cab"><h2>Estimativa deste inventário</h2>{% natureza 'ESTIMADO' %}</div>
+    <div class="painel-corpo">
+      {% if estimativa %}
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-rotulo">Situação</div><div class="kpi-valor texto">{{ estimativa.get_situacao_display }}</div></div>
+        <div class="kpi"><div class="kpi-rotulo">Biomassa acima do solo</div><div class="kpi-valor">{{ estimativa.biomassa_t_ha|num:2 }}<small>t/ha</small></div></div>
+        <div class="kpi destaque"><div class="kpi-rotulo">Estoque estimado</div><div class="kpi-valor">{{ estimativa.estoque_tco2e|num:1 }}<small>tCO₂e</small></div></div>
+        <div class="kpi"><div class="kpi-rotulo">Remoção desde o anterior</div><div class="kpi-valor">{% if estimativa.remocao_tco2e is not None %}{{ estimativa.remocao_tco2e|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div></div>
+      </div>
+      <div class="aviso aviso-neutro mt">{% icone 'info' %}<p>{{ estimativa.mensagem|linebreaksbr }}</p></div>
+      {% if previa.arvores_consideradas != estimativa.arvores_consideradas or previa.arvores_excluidas != estimativa.arvores_excluidas %}<div class="aviso aviso-atencao mt">{% icone 'alerta' %}<p>Há medições novas ou removidas desde o último cálculo. Clique em <strong>Recalcular estimativa</strong>.</p></div>{% endif %}
+      {% else %}
+        {% vazio "Estimativa ainda não calculada" "Registre as medições e clique em Recalcular estimativa." "carbono" %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="painel">
+    <div class="painel-cab"><h2>Metodologia</h2></div>
+    <div class="painel-corpo pequeno">
+      <p><strong>{{ inv.metodologia.nome }}</strong> (v{{ inv.metodologia.versao }})</p>
+      <p style="white-space:pre-line">{{ inv.metodologia.equacao }}</p>
+      <p class="mudo" style="margin:0"><a href="{% url 'carbono:metodologias' %}">Referências e limitações →</a></p>
+    </div>
+  </div>
+</div>
+
+<div class="painel mt">
+  <div class="painel-cab"><h2>Resumo por espécie</h2></div>
+  <div class="tabela-wrap"><table class="tabela compacta">
+    <thead><tr><th>Espécie</th><th class="direita">Árvores</th><th class="direita">DAP médio</th><th class="direita">Altura média</th><th class="direita">Densidade da madeira</th></tr></thead>
+    <tbody>{% for e in por_especie %}<tr><td>{{ e.especie__nome_popular }}</td><td class="direita num">{{ e.n }}</td><td class="direita num">{{ e.dap|num:1 }} cm</td><td class="direita num">{{ e.altura|num:1 }} m</td>
+      <td class="direita num">{% if e.especie__densidade_madeira %}{{ e.especie__densidade_madeira|num:3 }} g/cm³{% else %}<span style="color:var(--aviso)">não cadastrada: fora do cálculo</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="mudo">Sem medições.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+
+<div class="painel mt">
+  <div class="painel-cab"><h2>Medições de árvores</h2><span class="mudo">{{ medicoes|length }} registro{{ medicoes|length|pluralize }}</span></div>
+  {% if form %}
+  <form method="post" class="painel-corpo" style="border-bottom:1px solid var(--borda)" novalidate>{% csrf_token %}
+    <div style="display:grid;grid-template-columns:90px 110px minmax(180px,1fr) 110px 110px 80px auto;gap:10px;align-items:end">
+      {% for campo in form %}<div class="campo" style="margin:0">{% if campo.name == 'viva' %}<label>{{ campo.label }}</label><div style="height:36px;display:flex;align-items:center">{{ campo }}</div>{% else %}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% endif %}{% for e in campo.errors %}<div class="erro">{{ e }}</div>{% endfor %}</div>{% endfor %}
+      <button class="btn btn-primario" type="submit">{% icone 'mais' %}Adicionar</button>
+    </div>
+  </form>
+  {% endif %}
+  {% if medicoes %}
+  <div class="tabela-wrap"><table class="tabela compacta">
+    <thead><tr><th>Parcela</th><th>Plaqueta</th><th>Espécie</th><th class="direita">DAP</th><th class="direita">Altura</th><th>Situação</th><th></th></tr></thead>
+    <tbody>{% for m in medicoes %}<tr><td>{{ m.parcela }}</td><td>{{ m.plaqueta|default:"—" }}</td><td>{{ m.especie.nome_popular }}</td><td class="direita num">{{ m.dap_cm|num:1 }} cm</td><td class="direita num">{{ m.altura_m|num:1 }} m</td>
+      <td>{% if m.viva %}{% selo 'APROVADO' 'Viva' %}{% else %}{% selo 'CANCELADO' 'Morta' %}{% endif %}</td>
+      <td class="direita">{% if pode %}<form method="post" action="{% url 'carbono:medicao_excluir' m.pk %}">{% csrf_token %}<button class="btn btn-p btn-perigo" type="submit" aria-label="Remover medição">{% icone 'x' %}</button></form>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}{% vazio "Nenhuma medição" "Registre DAP e altura de cada árvore das parcelas." "regua" %}{% endif %}
+</div>
+{% endblock %}

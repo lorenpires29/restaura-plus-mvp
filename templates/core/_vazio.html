@@ -1,0 +1,6 @@
+{% load restaura %}<div class="vazio">
+  <div class="ico-vazio">{% icone icone_nome %}</div>
+  <h3>{{ titulo }}</h3>
+  {% if texto %}<p>{{ texto }}</p>{% endif %}
+  {% if link %}<a class="btn btn-primario" href="{{ link }}">{% icone 'mais' %}{{ rotulo_link }}</a>{% endif %}
+</div>

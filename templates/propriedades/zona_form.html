@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static restaura %}
+{% block titulo %}Nova zona · {{ p.nome }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet-draw/leaflet.draw.css' %}">{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{{ voltar }}">← Voltar</a></div>
+<div class="cab-pagina"><div><div class="sobre">{{ p.nome }}</div><h1>Nova zona de uso do solo</h1><p class="sub">Delimite vegetação, área degradada, área em restauração, APP ou produção dentro da propriedade.</p></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="grade g-1-2">
+  <div class="painel"><div class="painel-corpo">{% include "core/_form_campos.html" %}<div class="form-acoes"><a class="btn" href="{{ voltar }}">Cancelar</a><button class="btn btn-primario" type="submit">Salvar zona</button></div></div></div>
+  <div class="painel"><div id="mapa-editor" class="mapa alto"></div></div>
+</div>
+</form>
+{{ mapa|json_script:"dados-mapa" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet-draw/leaflet.draw.js' %}"></script>
+<script>
+(function () {
+  const m = RestauraMapa.editor("mapa-editor", document.getElementById("id_geometria"), { zoom: 14 });
+  RestauraMapa.desenhar(m, RestauraGrafico.dados("dados-mapa"), { zoomMaximo: 16, margem: 0.1 });
+})();
+</script>
+{% endblock %}

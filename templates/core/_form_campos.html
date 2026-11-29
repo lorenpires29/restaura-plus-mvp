@@ -1,0 +1,8 @@
+{% if form.non_field_errors %}<div class="erros-gerais" role="alert"><ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% for h in form.hidden_fields %}{{ h }}{% endfor %}
+<div class="form-grid">
+  {% for campo in form.visible_fields %}
+    {% if campo.field.secao %}<div class="form-secao">{{ campo.field.secao }}</div>{% endif %}
+    {% include "core/_campo.html" %}
+  {% endfor %}
+</div>

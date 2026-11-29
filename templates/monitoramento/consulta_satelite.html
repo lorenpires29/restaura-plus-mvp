@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Sentinel-2 · {{ p.nome }}{% endblock %}
+{% block conteudo %}
+<div class="trilha"><a href="{% url 'propriedades:detalhe' p.pk %}?aba=monitoramento">← {{ p.nome }}</a></div>
+<div class="cab-pagina"><div><div class="sobre">Módulo 02 · Integração Copernicus</div><h1>Consulta ao Sentinel-2</h1>
+<p class="sub">Calcula o NDVI médio do polígono da propriedade, por intervalos de 10 dias, com a Statistical API do Copernicus Data Space Ecosystem (Sentinel-2 L2A). Pixels de nuvem e sombra são excluídos.</p></div></div>
+<div class="grade g-2-1">
+  <div class="painel"><div class="painel-corpo">
+    {% if not configurado %}
+      <div class="aviso aviso-atencao">{% icone 'alerta' %}<p><strong>Integração não configurada.</strong> {{ situacao.texto }} Enquanto isso, nenhuma consulta é feita e o sistema não cria leituras de satélite.</p></div>
+      <ol class="pequeno" style="margin:16px 0 0;padding-left:18px;line-height:1.8">
+        <li>Crie uma conta no Copernicus Data Space Ecosystem.</li>
+        <li>No painel do Sentinel Hub do CDSE, crie um <em>OAuth client</em>.</li>
+        <li>Copie o client id e o secret para o <code>.env</code> em <code>COPERNICUS_CLIENT_ID</code> e <code>COPERNICUS_CLIENT_SECRET</code>.</li>
+        <li>Reinicie o servidor e volte a esta tela.</li>
+      </ol>
+    {% else %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "core/_form_campos.html" %}
+        <div class="form-acoes"><button class="btn btn-primario" type="submit">{% icone 'satelite' %}Consultar e salvar leituras</button></div>
+      </form>
+      {% if resultado is not None %}
+        <div class="tabela-wrap mt"><table class="tabela compacta"><thead><tr><th>Intervalo</th><th class="direita">NDVI médio</th><th class="direita">Pixels válidos</th></tr></thead>
+        <tbody>{% for r in resultado %}<tr><td>{{ r.inicio }} a {{ r.fim }}</td><td class="direita num">{{ r.ndvi_medio|floatformat:3 }}</td><td class="direita num">{{ r.amostras }}</td></tr>{% empty %}<tr><td colspan="3" class="mudo">Nenhum intervalo com imagem utilizável (nuvens ou sem passagem).</td></tr>{% endfor %}</tbody></table></div>
+      {% endif %}
+    {% endif %}
+  </div></div>
+  <div class="painel"><div class="painel-cab"><h2>Sobre o dado</h2></div><div class="painel-corpo pequeno">
+    <p>NDVI = (B08 − B04) / (B08 + B04), bandas do infravermelho próximo e do vermelho do Sentinel-2, com resolução de 10 m.</p>
+    <p>As leituras salvas ficam com fonte <strong>Copernicus Sentinel-2</strong> e o identificador da consulta, separadas das leituras demonstrativas.</p>
+    <p style="margin:0">Adaptador: <code>apps/monitoramento/services/sentinel.py</code>. Implementado a partir da documentação pública, ainda <strong>não testado</strong> com credenciais.</p>
+  </div></div>
+</div>
+{% endblock %}

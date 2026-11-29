@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Metodologia de estimativa{% endblock %}{% block titulo_topo %}Metodologia{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 03 · Transparência do cálculo</div><h1>Metodologia de estimativa</h1>
+  <p class="sub">Como a plataforma chega ao número estimado, com que premissas e com quais limites. Os coeficientes ficam no cadastro da metodologia e cada estimativa guarda sua memória de cálculo.</p></div>
+</div>
+<div class="aviso aviso-atencao mb">{% icone 'alerta' %}<p>Esta é uma <strong>metodologia interna de estimativa preliminar</strong>. Ela não substitui a metodologia oficial do padrão de certificação (por exemplo, uma metodologia registrada no VCS), que é definida com a entidade validadora. O resultado é sempre <strong>ESTIMADO</strong>.</p></div>
+{% for m in metodologias %}
+<div class="painel">
+  <div class="painel-cab"><h2>{{ m.codigo }} · {{ m.nome }} {% demo m %}</h2><div class="acoes">{% if m.ativa %}{% selo 'APROVADO' 'Em uso' %}{% endif %}{% if m.aprovada_por_padrao %}{% selo 'APROVADA' 'Metodologia oficial' %}{% else %}{% selo 'NEUTRO' 'Interna · preliminar' %}{% endif %}<span class="mudo">v{{ m.versao }}</span></div></div>
+  <div class="painel-corpo">
+    <p>{{ m.descricao|linebreaksbr }}</p>
+    <div class="grade g-2 mt">
+      <div><h3 style="margin-bottom:8px">Equação e passos</h3><div class="aviso aviso-neutro" style="white-space:pre-line;font-family:ui-monospace,Consolas,monospace;font-size:12.5px">{{ m.equacao }}</div></div>
+      <div><h3 style="margin-bottom:8px">Parâmetros</h3>
+        <table class="tabela compacta"><tbody>{% for k, v in m.parametros.items %}<tr><td><code>{{ k }}</code></td><td class="direita num">{{ v }}</td></tr>{% endfor %}</tbody></table>
+      </div>
+    </div>
+    <h3 class="mt-g" style="margin-bottom:6px">Referências</h3><p style="white-space:pre-line">{{ m.referencias }}</p>
+    <h3 style="margin-bottom:6px">Limitações e premissas</h3><p style="white-space:pre-line;margin:0">{{ m.limitacoes }}</p>
+  </div>
+</div>
+{% empty %}<div class="painel">{% vazio "Nenhuma metodologia cadastrada" "" "info" %}</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}{{ pc.nome }}{% endblock %}
+{% block trilha_topo %}<a href="{% url 'mercado:projetos' %}">Certificação</a> / <strong>{{ pc.nome }}</strong>{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 05 · Projeto de carbono · {{ pc.padrao }}</div><h1>{{ pc.nome }} {% demo pc %}</h1>
+  <p class="sub">{{ pc.descricao|truncatechars:260 }}</p>
+  <div class="trilho" style="max-width:520px;margin-top:10px">{% for e in etapas %}<span class="{{ e.estado }}" title="{{ e.n }}. {{ e.rotulo }}"></span>{% endfor %}</div>
+  <div class="pequeno mudo">Etapa {{ pc.etapa }} de 11 · <strong style="color:var(--texto)">{{ pc.get_etapa_display }}</strong></div></div>
+  <div class="acoes">
+    {% if not request.user.e_investidor %}<a class="btn" href="{% url 'relatorios:certificacao' pc.pk %}">{% icone 'relatorio' %}Situação documental (PDF)</a>{% endif %}
+    {% if admin %}<a class="btn" href="{% url 'mercado:projeto_editar' pc.pk %}">{% icone 'editar' %}Editar</a>
+    {% if proxima %}<button class="btn btn-primario" data-abrir-modal="modal-avancar">{% icone 'seta' %}Avançar etapa</button>{% endif %}{% endif %}
+  </div>
+</div>
+
+<div class="kpis mb">
+  <div class="kpi"><div class="kpi-rotulo">Padrão pretendido</div><div class="kpi-valor texto">{{ pc.padrao }}</div><div class="kpi-nota">{{ pc.metodologia_padrao|default:"metodologia oficial a definir" }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Validadora independente</div><div class="kpi-valor texto">{{ pc.validadora|default:"não designada" }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Elegibilidade</div><div class="kpi-valor texto">{{ pc.get_elegibilidade_display }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Checklist obrigatório</div><div class="kpi-valor">{{ resumo.concluidos }}<small>/ {{ resumo.obrigatorios }}</small></div><div class="barra" style="margin-top:8px"><span style="width:{{ resumo.concluidos|percentual_de:resumo.obrigatorios }}%"></span></div></div>
+  <div class="kpi"><div class="kpi-rotulo">Verificado</div><div class="kpi-valor">{{ pc.verificado_tco2e|num:0 }}<small>tCO₂e</small></div></div>
+  <div class="kpi"><div class="kpi-rotulo">Emitidos / saldo</div><div class="kpi-valor">{{ pc.emitidos|num }}<small>/ {{ pc.saldo_creditos|num }}</small></div></div>
+</div>
+
+<nav class="abas">{% for chave, rotulo in abas %}<a href="?aba={{ chave }}" class="{% if aba == chave %}ativa{% endif %}">{{ rotulo }}</a>{% endfor %}</nav>
+
+{% if aba == "fluxo" %}
+<div class="grade g-2-1">
+  <div class="painel">
+    <div class="painel-cab"><h2>Etapas da certificação</h2><span class="mudo">cada etapa com data, responsável, documentos e histórico</span></div>
+    <div class="painel-corpo">
+      <ol class="fluxo">{% for e in etapas %}
+        <li class="{{ e.estado }}">
+          <div class="marcador">{% if e.estado == 'feita' %}✓{% else %}{{ e.n }}{% endif %}</div>
+          <div>
+            <div class="titulo">{{ e.rotulo }}</div>
+            {% for r in e.registros %}<div class="det">{{ r.data|date:"d/m/Y" }} · {{ r.responsavel|default:"—" }}{% if r.observacao %} · {{ r.observacao }}{% endif %}{% if r.documento %} · <a href="{% url 'core:documento_baixar' r.documento.pk %}">documento</a>{% endif %}</div>{% empty %}{% if e.estado == 'futura' %}<div class="det">Aguardando etapas anteriores.</div>{% endif %}{% endfor %}
+          </div>
+          <div>{% if e.estado == 'feita' %}{% selo 'APROVADO' 'Concluída' %}{% elif e.estado == 'atual' %}{% selo 'EM_ANALISE' 'Atual' %}{% endif %}</div>
+        </li>
+      {% endfor %}</ol>
+    </div>
+  </div>
+  <div>
+    {% if proxima %}
+    <div class="painel">
+      <div class="painel-cab"><h2>Para avançar: {{ proxima }}</h2></div>
+      <div class="painel-corpo">
+        <ul class="requisitos">{% for ok, d in requisitos %}<li><span class="{% if ok %}ok{% else %}nao{% endif %}">{% if ok %}{% icone 'check' %}{% else %}{% icone 'x' %}{% endif %}</span><span>{{ d }}</span></li>{% endfor %}</ul>
+        {% if not pode_avancar %}<div class="aviso aviso-atencao mt">{% icone 'cadeado' %}<p>O avanço fica bloqueado até todos os requisitos terem evidência registrada.</p></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+    {% if admin %}
+    <div class="painel">
+      <div class="painel-cab"><h2>Análise de elegibilidade</h2></div>
+      <div class="painel-corpo">
+        <form method="post" action="{% url 'mercado:elegibilidade' pc.pk %}">{% csrf_token %}
+          {% with form=form_elegibilidade %}{% for campo in form %}{% include "core/_campo.html" %}{% endfor %}{% endwith %}
+          <button class="btn btn-p" type="submit">Salvar análise</button>
+        </form>
+        <p class="mudo pequeno" style="margin:10px 0 0">Esta é uma análise preliminar interna. A elegibilidade definitiva é confirmada na validação independente.</p>
+      </div>
+    </div>
+    {% elif pc.analise_elegibilidade %}
+    <div class="painel"><div class="painel-cab"><h2>Análise de elegibilidade</h2></div><div class="painel-corpo"><p style="margin:0">{{ pc.analise_elegibilidade|linebreaksbr }}</p></div></div>
+    {% endif %}
+    <div class="painel">
+      <div class="painel-cab"><h2>Propriedades agrupadas</h2></div>
+      <div class="painel-corpo sem-pad">{% for p in pc.propriedades.all %}<a href="{% url 'propriedades:detalhe' p.pk %}" style="display:block;padding:10px 18px;border-bottom:1px solid var(--borda);color:inherit"><strong>{{ p.nome }}</strong><small class="mudo" style="display:block">{{ p.municipio }} · {{ p.area_restauracao_ha|num:1 }} ha para restauração</small></a>{% endfor %}</div>
+      <div class="painel-corpo"><p class="mudo pequeno" style="margin:0">{% if pc.padrao.permite_agrupamento %}O padrão está cadastrado como permitindo agrupar propriedades.{% else %}O padrão está cadastrado como não permitindo agrupamento.{% endif %} {{ pc.padrao.observacoes|truncatechars:160 }}</p></div>
+    </div>
+  </div>
+</div>
+
+{% elif aba == "checklist" %}
+{% for grupo, itens in grupos.items %}
+<div class="painel">
+  <div class="painel-cab"><h2>{{ grupo }}</h2></div>
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th style="width:46%">Item</th><th>Obrigatório</th><th>Status</th><th>Documento</th><th></th></tr></thead>
+    <tbody>{% for i in itens %}<tr>
+      <td class="principal-cel">{{ i.descricao }}{% if i.observacao %}<small>{{ i.observacao }}</small>{% endif %}</td>
+      <td>{% if i.obrigatorio %}Sim{% else %}<span class="mudo">Não</span>{% endif %}</td>
+      <td>{% selo i.status i.get_status_display %}</td>
+      <td>{% if i.documento %}<a class="btn btn-p" href="{% url 'core:documento_baixar' i.documento.pk %}">{% icone 'baixar' %}{{ i.documento.extensao }}</a>{% else %}<span class="mudo pequeno">não anexado</span>{% endif %}</td>
+      <td class="direita">{% if admin %}<a class="btn btn-p" href="{% url 'mercado:checklist_item' i.pk %}">{% icone 'editar' %}Atualizar</a>{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% empty %}<div class="painel">{% vazio "Checklist vazio" "" "documento" %}</div>{% endfor %}
+<div class="aviso aviso-neutro mt">{% icone 'info' %}<p>Lista de referência montada pela equipe. <strong>Conferir</strong> e ajustar com a entidade validadora e com as regras vigentes do {{ pc.padrao }}.</p></div>
+{% if form_item %}
+<div class="painel mt"><div class="painel-cab"><h2>Adicionar item</h2></div><div class="painel-corpo">
+  <form method="post" action="{% url 'mercado:checklist_novo' pc.pk %}">{% csrf_token %}{% with form=form_item %}{% include "core/_form_campos.html" %}{% endwith %}<button class="btn btn-p" type="submit">{% icone 'mais' %}Adicionar</button></form>
+</div></div>
+{% endif %}
+
+{% elif aba == "direitos" %}
+{% if sem_contrato %}<div class="aviso aviso-atencao mb">{% icone 'alerta' %}<p>Sem contrato de direitos de carbono: {% for p in sem_contrato %}<strong>{{ p.nome }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}. Os direitos sobre os benefícios precisam estar documentados contratualmente.</p></div>{% endif %}
+<div class="painel">
+  <div class="painel-cab"><h2>Contratos de direitos sobre o carbono</h2>{% if admin %}<a class="btn btn-p btn-primario" href="{% url 'mercado:contrato_novo' pc.pk %}">{% icone 'mais' %}Novo contrato</a>{% endif %}</div>
+  {% if contratos %}<div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Propriedade</th><th>Titular dos direitos</th><th class="direita">Agricultor</th><th>Assinatura</th><th>Vigência</th><th>Status</th><th>Contrato</th><th></th></tr></thead>
+    <tbody>{% for c in contratos %}<tr><td class="principal-cel">{{ c.propriedade }} {% demo c %}<small>{{ c.propriedade.agricultor }}</small></td><td>{{ c.titular_direitos }}</td><td class="direita num">{{ c.percentual_agricultor|num:0 }}%</td><td class="num">{{ c.data_assinatura|date:"d/m/Y"|default:"—" }}</td><td class="num">{{ c.vigencia_ate|date:"d/m/Y"|default:"—" }}</td><td>{% selo c.status c.get_status_display %}</td>
+    <td>{% if c.documento %}<a class="btn btn-p" href="{% url 'core:documento_baixar' c.documento.pk %}">{% icone 'baixar' %}</a>{% else %}<span class="mudo pequeno">pendente</span>{% endif %}</td>
+    <td class="direita">{% if admin %}<a class="btn btn-p" href="{% url 'mercado:contrato_editar' pc.pk c.pk %}">{% icone 'editar' %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{% vazio "Nenhum contrato" "" "contrato" %}{% endif %}
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Consentimentos e autorizações</h2>{% if admin %}<a class="btn btn-p btn-primario" href="{% url 'mercado:consentimento_novo' pc.pk %}">{% icone 'mais' %}Novo consentimento</a>{% endif %}</div>
+  {% if consentimentos %}<div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Agricultor</th><th>Tipo</th><th>Data</th><th>Status</th><th>Termo</th><th></th></tr></thead>
+    <tbody>{% for c in consentimentos %}<tr><td class="principal-cel">{{ c.agricultor }} {% demo c %}</td><td>{{ c.get_tipo_display }}</td><td class="num">{{ c.data|date:"d/m/Y"|default:"—" }}</td><td>{% selo c.status c.get_status_display %}</td>
+    <td>{% if c.documento %}<a class="btn btn-p" href="{% url 'core:documento_baixar' c.documento.pk %}">{% icone 'baixar' %}</a>{% else %}<span class="mudo pequeno">pendente</span>{% endif %}</td>
+    <td class="direita">{% if admin %}<a class="btn btn-p" href="{% url 'mercado:consentimento_editar' pc.pk c.pk %}">{% icone 'editar' %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{% vazio "Nenhum consentimento" "" "contrato" %}{% endif %}
+</div>
+
+{% elif aba == "auditorias" %}
+<div class="aviso aviso-info mb">{% icone 'info' %}<p>A Restaura+ <strong>não é certificadora</strong>. A validação do projeto e a verificação dos resultados são feitas por entidades independentes qualificadas. Aqui só se registram os processos e os relatórios que elas emitem.</p></div>
+<div class="painel">
+  <div class="painel-cab"><h2>Histórico de auditorias</h2>{% if admin %}<a class="btn btn-p btn-primario" href="{% url 'mercado:auditoria_nova' pc.pk %}">{% icone 'mais' %}Registrar processo</a>{% endif %}</div>
+  {% if auditorias %}<div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Tipo</th><th>Entidade</th><th>Início</th><th>Conclusão</th><th>Período monitorado</th><th>Resultado</th><th class="direita">Verificado</th><th>Relatório</th><th></th></tr></thead>
+    <tbody>{% for a in auditorias %}<tr><td class="principal-cel">{{ a.get_tipo_display }} {% demo a %}</td><td>{{ a.entidade }}</td><td class="num">{{ a.data_inicio|date:"d/m/Y" }}</td><td class="num">{{ a.data_conclusao|date:"d/m/Y"|default:"—" }}</td><td class="num">{% if a.periodo_inicio %}{{ a.periodo_inicio|date:"m/Y" }}–{{ a.periodo_fim|date:"m/Y" }}{% else %}—{% endif %}</td>
+    <td>{% selo a.resultado a.get_resultado_display %}</td><td class="direita num">{% if a.quantidade_verificada_tco2e %}{{ a.quantidade_verificada_tco2e|num:0 }} tCO₂e{% else %}—{% endif %}</td>
+    <td>{% if a.documento %}<a class="btn btn-p" href="{% url 'core:documento_baixar' a.documento.pk %}">{% icone 'baixar' %}</a>{% else %}<span class="mudo pequeno">—</span>{% endif %}</td>
+    <td class="direita">{% if admin %}<a class="btn btn-p" href="{% url 'mercado:auditoria_editar' pc.pk a.pk %}">{% icone 'editar' %}</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>{% else %}{% vazio "Nenhuma validação ou verificação registrada" "Os processos começam depois que a documentação estiver pronta e a validadora designada." "auditoria" %}{% endif %}
+</div>
+
+{% elif aba == "creditos" %}
+<div class="quadro-natureza mb">
+  <div>{% natureza 'VERIFICADO' %}<div class="valor">{{ pc.verificado_tco2e|num:0 }} <small>tCO₂e</small></div><p>Base para emissão.</p></div>
+  <div>{% natureza 'EMITIDO' %}<div class="valor">{{ pc.emitidos|num }} <small>créditos</small></div><p>Com evidência do registro.</p></div>
+  <div>{% natureza 'COMERCIALIZADO' %}<div class="valor">{{ pc.comercializados|num }} <small>créditos</small></div><p>Vendidos, transferidos ou aposentados.</p></div>
+  <div><span class="natureza natureza-estimado" style="border-style:solid">Saldo</span><div class="valor">{{ pc.saldo_creditos|num }} <small>créditos</small></div><p>Emitidos ainda disponíveis.</p></div>
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Emissões oficiais</h2>{% if admin %}<a class="btn btn-p btn-primario" href="{% url 'mercado:emissao_nova' pc.pk %}">{% icone 'mais' %}Registrar emissão</a>{% endif %}</div>
+  {% if emissoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Registro</th><th>Safra</th><th>Faixa serial</th><th class="direita">Créditos</th><th class="direita">Saldo</th><th>Evidência</th></tr></thead>
+  <tbody>{% for e in emissoes %}<tr><td class="num">{{ e.data_emissao|date:"d/m/Y" }}</td><td>{{ e.registro }}{% if e.link_registro %} · <a href="{{ e.link_registro }}" target="_blank" rel="noopener">ver</a>{% endif %}</td><td class="num">{{ e.ano_safra_inicio|date:"Y" }}–{{ e.ano_safra_fim|date:"Y" }}</td><td class="mudo pequeno">{{ e.identificador_serial }}</td><td class="direita num">{{ e.quantidade|num }}</td><td class="direita num">{{ e.saldo|num }}</td><td><a class="btn btn-p" href="{% url 'core:documento_baixar' e.documento.pk %}">{% icone 'baixar' %}</a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhum crédito emitido" "A emissão só é registrada com evidência documental de emissão oficial no registro do padrão, a partir de uma verificação aprovada." "certificado" %}{% endif %}
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Vendas e transferências</h2>{% if admin and emissoes %}<a class="btn btn-p" href="{% url 'mercado:transacao_nova' pc.pk %}">{% icone 'mais' %}Registrar transação</a>{% endif %}</div>
+  {% if transacoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Tipo</th><th>Contraparte</th><th class="direita">Créditos</th><th class="direita">Preço</th><th class="direita">Total</th><th>Comprovante</th></tr></thead>
+  <tbody>{% for t in transacoes %}<tr><td class="num">{{ t.data|date:"d/m/Y" }}</td><td>{{ t.get_tipo_display }}</td><td>{{ t.contraparte }}</td><td class="direita num">{{ t.quantidade|num }}</td><td class="direita num">{{ t.preco_unitario|brl }}</td><td class="direita num">{{ t.valor_total|brl }}</td><td><a class="btn btn-p" href="{% url 'core:documento_baixar' t.documento.pk %}">{% icone 'baixar' %}</a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhuma transação" "" "mercado" %}{% endif %}
+</div>
+<div class="painel">
+  <div class="painel-cab"><h2>Distribuição de receitas</h2>{% if admin and transacoes %}<a class="btn btn-p" href="{% url 'mercado:distribuicao_nova' pc.pk %}">{% icone 'mais' %}Registrar distribuição</a>{% endif %}</div>
+  {% if distribuicoes %}<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Data</th><th>Destino</th><th>Beneficiário</th><th>Descrição</th><th class="direita">Valor</th></tr></thead>
+  <tbody>{% for d in distribuicoes %}<tr><td class="num">{{ d.data|date:"d/m/Y" }}</td><td>{{ d.get_destino_display }}</td><td>{{ d.agricultor|default:"—" }}</td><td>{{ d.descricao }}</td><td class="direita num">{{ d.valor|brl }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}{% vazio "Nenhuma receita distribuída" "Receitas de venda são repartidas conforme os contratos: agricultores, reinvestimento, custos e gestão." "repasse" %}{% endif %}
+</div>
+
+{% elif aba == "documentos" %}
+<div class="painel">
+  <div class="painel-cab"><h2>Documentação técnica e evidências</h2>{% if admin %}<a class="btn btn-p btn-primario" href="{% url 'core:documento_novo' 'carbono' pc.pk %}">{% icone 'enviar' %}Enviar documento</a>{% endif %}</div>
+  {% include "propriedades/_documentos.html" %}
+</div>
+{% endif %}
+
+{% if admin and proxima %}
+<dialog class="modal" id="modal-avancar">
+  <form method="post" action="{% url 'mercado:avancar' pc.pk %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="modal-cab"><h2>Avançar para: {{ proxima }}</h2><button type="button" class="btn-icone" data-fechar aria-label="Fechar">{% icone 'x' %}</button></div>
+    <div class="modal-corpo">
+      <ul class="requisitos" style="margin-bottom:14px">{% for ok, d in requisitos %}<li><span class="{% if ok %}ok{% else %}nao{% endif %}">{% if ok %}{% icone 'check' %}{% else %}{% icone 'x' %}{% endif %}</span><span>{{ d }}</span></li>{% endfor %}</ul>
+      {% if pode_avancar %}{% with form=form_avancar %}{% for campo in form %}{% include "core/_campo.html" %}{% endfor %}{% endwith %}
+      {% else %}<div class="aviso aviso-perigo">{% icone 'cadeado' %}<p>Há requisitos sem evidência. Registre-os antes de avançar.</p></div>{% endif %}
+    </div>
+    <div class="modal-rodape"><button type="button" class="btn" data-fechar>Fechar</button>{% if pode_avancar %}<button class="btn btn-primario" type="submit">Confirmar avanço</button>{% endif %}</div>
+  </form>
+</dialog>
+{% endif %}
+{% endblock %}

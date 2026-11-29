@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Certificação de carbono{% endblock %}{% block titulo_topo %}Mercado de carbono{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 05 · Mercado de carbono</div><h1>Preparação para certificação</h1>
+  <p class="sub">Projetos de carbono acompanhados do cadastro à comercialização. A plataforma organiza documentos e evidências. A validação e a verificação são feitas por entidades independentes e a emissão, pelo registro oficial do padrão.</p></div>
+  {% if request.user.e_admin %}<div class="acoes"><a class="btn" href="{% url 'mercado:auditoras' %}">{% icone 'auditoria' %}Auditoras e padrões</a><a class="btn btn-primario" href="{% url 'mercado:projeto_novo' %}">{% icone 'mais' %}Novo projeto de carbono</a></div>{% endif %}
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar projeto"></div>
+    <select name="padrao"><option value="">Todos os padrões</option>{% for p in padroes %}<option value="{{ p.pk }}" {% if filtros_ativos.padrao == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+    <select name="etapa"><option value="">Todas as etapas</option>{% for v, r in etapas %}<option value="{{ v }}" {% if filtros_ativos.etapa == v|stringformat:"s" %}selected{% endif %}>{{ v }}. {{ r }}</option>{% endfor %}</select>
+    <span class="total">{{ total }} projeto{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Projeto</th><th>Padrão pretendido</th><th class="direita">Propriedades</th><th style="min-width:260px">Etapa</th><th>Checklist</th><th class="direita">Créditos emitidos</th></tr></thead>
+    <tbody>{% for pc in objetos %}{% with r=pc.checklist_resumo %}
+      <tr>
+        <td class="principal-cel"><a href="{% url 'mercado:projeto' pc.pk %}">{{ pc.nome }}</a> {% demo pc %}<small>{{ pc.projeto_restauracao|default:"" }}</small></td>
+        <td>{{ pc.padrao }}</td>
+        <td class="direita num">{{ pc.propriedades.count }}</td>
+        <td><div class="trilho">{% for i in "12345678901"|make_list %}<span class="{% if forloop.counter < pc.etapa %}feita{% elif forloop.counter == pc.etapa %}atual{% endif %}"></span>{% endfor %}</div><span class="pequeno">{{ pc.etapa }}/11 · {{ pc.get_etapa_display }}</span></td>
+        <td>{% if r.pendentes %}{% selo 'PENDENTE' r.pendentes|stringformat:"s"|add:" pendente(s)" %}{% else %}{% selo 'APROVADO' 'Completo' %}{% endif %}<small class="mudo" style="display:block">{{ r.concluidos }}/{{ r.obrigatorios }} obrigatórios</small></td>
+        <td class="direita num">{{ pc.emitidos|num }}</td>
+      </tr>
+    {% endwith %}{% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum projeto de carbono" "Projetos de restauração elegíveis podem ser estruturados para certificação." "certificado" %}{% endif %}
+</div>
+{% endblock %}

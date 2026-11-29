@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Transparência financeira{% endblock %}
+{% block titulo_topo %}{% if request.user.e_investidor %}Meus aportes{% else %}Transparência financeira{% endif %}{% endblock %}
+{% block conteudo %}
+{% with u=request.user %}
+<div class="cab-pagina">
+  <div><div class="sobre">Módulo 04 · Transparência</div>
+  <h1>{% if u.e_investidor %}Meus aportes e sua aplicação{% elif u.e_agricultor %}Apoio financeiro recebido{% else %}Transparência financeira{% endif %}</h1>
+  <p class="sub">{% if u.e_investidor %}Quanto sua instituição aportou, onde o recurso foi aplicado e quanto ainda falta aplicar em cada projeto.{% else %}Rastreabilidade de cada aporte: instituição, valor, data, finalidade e projeto, e a aplicação comprovada por desembolso.{% endif %}</p></div>
+  <div class="acoes">{% if u.e_investidor %}<a class="btn btn-destaque" href="{% url 'financiamento:projetos' %}">{% icone 'financiamento' %}Ver oportunidades</a>{% endif %}</div>
+</div>
+
+<div class="kpis">
+  <div class="kpi destaque"><div class="kpi-rotulo">{% if u.e_investidor %}Total que você aportou{% else %}Total aportado{% endif %}</div><div class="kpi-valor">{{ totais.t|default:0|brl }}</div><div class="kpi-nota">{{ totais.n }} aporte{{ totais.n|pluralize }}</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Projetos</div><div class="kpi-valor">{{ linhas|length }}</div></div>
+</div>
+
+<div class="secao-titulo"><h2>Por projeto</h2><span class="mudo">captado, aplicado e saldo</span></div>
+{% for l in linhas %}
+<div class="painel">
+  <div class="painel-cab"><h2><a href="{% url 'financiamento:projeto' l.pr.pk %}">{{ l.pr.nome }}</a></h2>
+    <div class="acoes">{% if u.e_investidor %}<span class="mudo">sua participação: {{ l.participacao|floatformat:0 }}% do captado</span>{% endif %}<a class="btn btn-p" href="{% url 'relatorios:prestacao' l.pr.pk %}">{% icone 'relatorio' %}Prestação de contas</a></div></div>
+  <div class="painel-corpo">
+    <div class="kpis">
+      {% if u.e_investidor %}<div class="kpi destaque"><div class="kpi-rotulo">Seu aporte</div><div class="kpi-valor">{{ l.meu|brl }}</div></div>{% endif %}
+      <div class="kpi"><div class="kpi-rotulo">Captado (todas as fontes)</div><div class="kpi-valor">{{ l.captado|brl }}</div></div>
+      <div class="kpi"><div class="kpi-rotulo">Aplicado</div><div class="kpi-valor">{{ l.aplicado|brl }}</div><div class="barra" style="margin-top:8px"><span style="width:{{ l.aplicado|percentual_de:l.captado }}%"></span></div></div>
+      <div class="kpi"><div class="kpi-rotulo">Saldo a aplicar</div><div class="kpi-valor">{{ l.saldo|brl }}</div></div>
+    </div>
+    {% if l.aplicacao %}
+    <div class="tabela-wrap mt"><table class="tabela compacta"><thead><tr><th>Finalidade</th><th class="direita">Previsto</th><th class="direita">Aplicado</th><th style="width:30%"></th></tr></thead>
+    <tbody>{% for a in l.aplicacao %}<tr><td>{{ a.rotulo }}</td><td class="direita num">{{ a.previsto|brl }}</td><td class="direita num">{{ a.aplicado|brl }}</td><td><div class="barra lima"><span style="width:{{ a.aplicado|percentual_de:a.previsto }}%"></span></div></td></tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+  </div>
+</div>
+{% empty %}<div class="painel">{% vazio "Nenhum aporte registrado" "Quando houver aportes, a destinação dos recursos aparece aqui." "transparencia" %}</div>{% endfor %}
+
+<div class="secao-titulo"><h2>Registro de aportes</h2></div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar instituição, projeto ou contrato"></div>
+    <select name="projeto"><option value="">Todos os projetos</option>{% for p in projetos_opcoes %}<option value="{{ p.pk }}" {% if filtros_ativos.projeto == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.nome }}</option>{% endfor %}</select>
+    <select name="finalidade"><option value="">Todas as finalidades</option>{% for v, r in finalidades %}<option value="{{ v }}" {% if filtros_ativos.finalidade == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    {% if instituicoes %}<select name="instituicao"><option value="">Todas as instituições</option>{% for i in instituicoes %}<option value="{{ i.pk }}" {% if filtros_ativos.instituicao == i.pk|stringformat:"s" %}selected{% endif %}>{{ i.nome }}</option>{% endfor %}</select>{% endif %}
+    <span class="total">{{ total }} registro{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Data</th><th>Instituição</th><th>Projeto</th><th>Finalidade</th><th>Instrumento</th><th>Contrato / termo</th><th class="direita">Valor</th></tr></thead>
+    <tbody>{% for a in objetos %}<tr><td class="num">{{ a.data|date:"d/m/Y" }}</td><td class="principal-cel">{{ a.instituicao }} {% demo a %}</td><td><a href="{% url 'financiamento:projeto' a.projeto.pk %}">{{ a.projeto }}</a>{% if a.propriedade %}<small class="mudo" style="display:block">{{ a.propriedade }}</small>{% endif %}</td><td>{{ a.get_finalidade_display }}</td><td>{{ a.get_modalidade_display }}</td><td class="mudo">{{ a.referencia_contrato|default:"—" }}</td><td class="direita num">{{ a.valor|brl }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum aporte encontrado" "" "aporte" %}{% endif %}
+</div>
+{% endwith %}
+{% endblock %}
