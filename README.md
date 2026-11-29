@@ -5,7 +5,7 @@
 Acesse a versão demonstrativa hospedada no Render: **[https://restaura-plus-demo.onrender.com](https://restaura-plus-demo.onrender.com)**.
 
 - Ambiente: demonstração com dados fictícios.
-- Usuário produtor: `agricultor`
+- Única credencial exibida na tela: produtor rural (`agricultor`).
 - Senha: `restaura2026`
 - Observação: no plano gratuito, o primeiro acesso após período de inatividade pode levar alguns instantes para iniciar.
 
@@ -31,17 +31,13 @@ python manage.py carregar_demo      # apaga o banco e carrega os dados de DEMONS
 python manage.py runserver
 ```
 
-Abra http://127.0.0.1:8000. A tela de login tem atalhos para as contas de demonstração.
+Abra http://127.0.0.1:8000. A tela de login disponibiliza somente o acesso demonstrativo do produtor rural.
 
 | Usuário | Perfil | Quem é (fictício) |
 |---|---|---|
-| `admin` | Administrador | Ana Ribeiro, coordenação da plataforma (também acessa `/admin/`) |
-| `investidor` | Investidor / Instituição | Carla Menezes, Fundação Vereda Viva |
-| `investidor2` | Investidor / Instituição | Paulo Henrique Lacerda, Cooperativa de Crédito Raiz Forte |
-| `agricultor` | Agricultor | José Aparecido Moraes, Sítio Vereda Nova (Chapada dos Guimarães) |
-| `agricultor2` | Agricultor | Maria das Dores Silva, Fazenda Capão Alto (Poconé) |
-| `tecnico` | Técnico ambiental | Marina Kato (4 propriedades) |
-| `tecnico2` | Técnico ambiental | Rafael Duarte (Sinop e Alta Floresta) |
+| `agricultor` | Produtor rural | José Aparecido Moraes, Sítio Vereda Nova (Chapada dos Guimarães) |
+
+Senha: `restaura2026`.
 
 Senha de todos: `restaura2026`.
 
