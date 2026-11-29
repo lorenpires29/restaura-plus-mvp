@@ -25,7 +25,7 @@
 
   <section class="login-form">
     <h2>Entrar na plataforma</h2>
-    <p class="mudo">Acesso por perfil: administrador, agricultor, instituição ou técnico.</p>
+    <p class="mudo">Acesso demonstrativo exclusivo para produtor rural.</p>
     <form method="post" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="erros-gerais" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
@@ -36,14 +36,14 @@
     </form>
 
     {% if contas_demo %}
-    <div class="contas-demo" aria-label="Contas de demonstração">
+    <div class="contas-demo" aria-label="Acesso de demonstração">
       <div style="padding:10px 14px;border-bottom:1px solid var(--borda);display:flex;justify-content:space-between;align-items:center">
         <strong style="font-size:12.5px">Contas de demonstração</strong><span class="selo-demo">Demonstração</span>
       </div>
       {% for c in contas_demo %}
       <button type="button" data-usuario="{{ c.usuario }}"><span class="avatar">{{ c.iniciais }}</span><span><strong>{{ c.nome }}</strong><small>{{ c.perfil }} · usuário <code>{{ c.usuario }}</code></small></span></button>
       {% endfor %}
-      <div style="padding:8px 14px;font-size:11.5px;color:var(--mudo);border-top:1px solid var(--borda)">Senha de todas: <code>{{ senha_demo }}</code>. Clique em uma conta para preencher.</div>
+      <div style="padding:8px 14px;font-size:11.5px;color:var(--mudo);border-top:1px solid var(--borda)">Senha: <code>{{ senha_demo }}</code>. Clique em uma conta para preencher.</div>
     </div>
     {% endif %}
   </section>
