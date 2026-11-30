@@ -27,6 +27,10 @@
       <div class="nav-grupo"><div class="nav-titulo">Acompanhamento</div>
         <a class="{% ativo 'monitoramento:alertas' %}" href="{% url 'monitoramento:alertas' %}">{% icone 'satelite' %}<span>Monitoramento</span></a>
       </div>
+      <div class="nav-grupo">
+        <div class="nav-titulo">Carbono</div>
+        <a class="{% ativo 'carbono:painel' True %}" href="{% url 'carbono:painel' %}">{% icone 'carbono' %}<span>Impacto e carbono</span></a>
+      </div>
       {% else %}
       <a class="{% ativo 'core:inicio' True %}" href="{% url 'core:inicio' %}" title="Painel">{% icone 'painel' %}<span>Painel</span></a>
 
