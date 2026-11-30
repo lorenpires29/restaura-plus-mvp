@@ -81,7 +81,7 @@
         <a class="{% ativo 'relatorios:inicio' %}" href="{% url 'relatorios:inicio' %}" title="Relatórios">{% icone 'relatorio' %}<span>Relatórios PDF</span></a>
         {% if u.e_admin %}
         <a class="{% ativo 'core:usuarios' %}" href="{% url 'core:usuarios' %}" title="Usuários">{% icone 'usuarios' %}<span>Usuários</span></a>
-        <a class="{% ativo 'core:contatos_interesse' %}" href="{% url 'core:contatos_interesse' %}" title="Contatos recebidos">{% icone 'mensagem' %}<span>Contatos recebidos</span></a>
+        <a class="{% ativo 'core:contatos_interesse' %}" href="{% url 'core:contatos_interesse' %}" title="Contatos recebidos">{% icone 'usuarios' %}<span>Contatos recebidos</span></a>
         <a class="{% ativo 'core:historico' %}" href="{% url 'core:historico' %}" title="Histórico">{% icone 'historico' %}<span>Histórico de alterações</span></a>
         {% endif %}
         <a class="{% ativo 'core:integracoes' %}" href="{% url 'core:integracoes' %}" title="Integrações e dados">{% icone 'integracao' %}<span>Integrações e dados</span></a>
