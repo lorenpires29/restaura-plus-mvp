@@ -98,9 +98,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 # ---------------------------------------------------------------------------
 DATABASE_URL = env("DATABASE_URL", "")
 if DATABASE_URL.startswith(("postgres://", "postgresql://", "postgis://")):
-    from urllib.parse import urlparse
+    from urllib.parse import parse_qs, urlparse
 
     _u = urlparse(DATABASE_URL)
+    _query = parse_qs(_u.query)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
@@ -109,6 +110,12 @@ if DATABASE_URL.startswith(("postgres://", "postgresql://", "postgis://")):
             "PASSWORD": _u.password or "",
             "HOST": _u.hostname or "localhost",
             "PORT": str(_u.port or 5432),
+            "CONN_MAX_AGE": 60,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {
+                # Neon exige TLS; respeita sslmode explícito na URL quando informado.
+                "sslmode": _query.get("sslmode", ["require"])[0],
+            },
         }
     }
 else:
