@@ -17,6 +17,7 @@ def pagina_inicial(request):
     return render(request, "publico/landing.html", {
         "total_acessos": total_acessos,
         "total_interesses": contatos,
+        "form_contato": ContatoInteresseForm(),
     })
 
 
