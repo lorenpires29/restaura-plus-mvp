@@ -109,6 +109,10 @@ if DATABASE_URL.startswith(("postgres://", "postgresql://", "postgis://")):
             "PASSWORD": _u.password or "",
             "HOST": _u.hostname or "localhost",
             "PORT": str(_u.port or 5432),
+            # Render Postgres exige conexão TLS. O parâmetro também é aceito
+            # por instâncias PostgreSQL locais quando configurado via URL.
+            "OPTIONS": {"sslmode": "require"},
+            "CONN_MAX_AGE": 600,
         }
     }
 else:
