@@ -79,3 +79,33 @@ class UsuarioForm(FormRestaura):
         if commit:
             usuario.save()
         return usuario
+
+
+class ContatoInteresseForm(forms.ModelForm):
+    website = forms.CharField(required=False, widget=forms.HiddenInput())
+
+    class Meta:
+        from .models import ContatoInteresse
+        model = ContatoInteresse
+        fields = ["nome", "email", "telefone", "organizacao", "interesse", "mensagem", "website"]
+        labels = {
+            "nome": "Seu nome",
+            "email": "E-mail para retorno",
+            "telefone": "Telefone / WhatsApp",
+            "organizacao": "Empresa ou organização (opcional)",
+            "interesse": "Como você quer participar?",
+            "mensagem": "Conte brevemente como podemos conversar",
+        }
+        widgets = {
+            "mensagem": forms.Textarea(attrs={"rows": 4, "placeholder": "Tenho interesse em conhecer o MVP, apoiar um projeto, parceria..."}),
+            "nome": forms.TextInput(attrs={"placeholder": "Nome completo"}),
+            "email": forms.EmailInput(attrs={"placeholder": "voce@empresa.com.br"}),
+            "telefone": forms.TextInput(attrs={"placeholder": "(00) 00000-0000"}),
+            "organizacao": forms.TextInput(attrs={"placeholder": "Nome da organização"}),
+        }
+
+    def clean_website(self):
+        valor = self.cleaned_data.get("website")
+        if valor:
+            raise forms.ValidationError("Não foi possível validar o envio.")
+        return valor
