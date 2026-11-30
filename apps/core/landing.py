@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import redirect, render
-from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import ContatoInteresseForm
@@ -22,32 +21,25 @@ def pagina_inicial(request):
 
 @require_POST
 def enviar_contato(request):
-    """Salva o contato e notifica os administradores da plataforma."""
+    """Salva o contato e avisa administradores dentro da própria plataforma."""
     form = ContatoInteresseForm(request.POST)
     if form.is_valid():
         contato = form.save()
-        link_admin = reverse("admin:core_contatointeresse_change", args=[contato.pk])
         administradores = Usuario.objects.filter(is_active=True).filter(
             Q(is_superuser=True) | Q(perfil=Perfil.ADMIN)
         ).distinct()
-
         Notificacao.objects.bulk_create([
             Notificacao(
                 usuario=administrador,
                 titulo="Novo contato pela landing page",
                 texto=f"{contato.nome} · {contato.get_interesse_display()} · {contato.email}",
-                link=link_admin,
+                link="/gestao/contatos/",
             )
             for administrador in administradores
         ])
-
-        messages.success(
-            request,
-            "Recebemos seu contato! Obrigado pelo interesse. A equipe Restaura+ retornará em breve.",
-        )
+        messages.success(request, "Recebemos seu contato! Nossa equipe retornará em breve.")
         return redirect("/#contato")
-
-    messages.error(request, "Não foi possível enviar. Confira os campos destacados e tente novamente.")
+    messages.error(request, "Não foi possível enviar. Confira os campos e tente novamente.")
     return render(request, "publico/landing.html", {
         "form_contato": form,
         "total_acessos": VisitaLanding.objects.count(),
