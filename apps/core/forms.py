@@ -87,7 +87,7 @@ class ContatoInteresseForm(forms.ModelForm):
     class Meta:
         from .models import ContatoInteresse
         model = ContatoInteresse
-        fields = ["nome", "email", "telefone", "organizacao", "interesse", "mensagem"]
+        fields = ["nome", "email", "telefone", "organizacao", "interesse", "mensagem", "website"]
         labels = {
             "nome": "Seu nome",
             "email": "E-mail para retorno",
