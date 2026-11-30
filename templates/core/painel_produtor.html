@@ -4,39 +4,138 @@
 {% block conteudo %}
 <div class="cab-pagina">
   <div>
-    <div class="sobre">Central de atendimento do produtor</div>
+    <div class="sobre">Sua jornada de restauração e carbono</div>
     <h1>Olá, {{ request.user.first_name|default:request.user.username }}</h1>
-    <p class="sub">Um lugar simples para enviar documentos, entender o diagnóstico da sua área e acompanhar o atendimento.</p>
+    <p class="sub">Acompanhe a preparação da sua propriedade para projetos de restauração produtiva e oportunidades no mercado de créditos de carbono.</p>
   </div>
-  {% if propriedade_principal %}<div class="acoes"><a class="btn btn-primario" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">{% icone 'propriedade' %}Ver minha propriedade</a></div>{% endif %}
+  {% if propriedade_principal %}
+  <div class="acoes">
+    <a class="btn" href="{% url 'carbono:painel' %}">{% icone 'carbono' %}Ver impacto e carbono</a>
+    <a class="btn btn-primario" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">{% icone 'propriedade' %}Minha propriedade</a>
+  </div>
+  {% endif %}
 </div>
 
 {% if propriedade_principal %}
 <section class="jornada-hero">
-  <div><span class="jornada-rotulo">Sua jornada agora</span><h2>{{ propriedade_principal.nome }}</h2><p>{{ propriedade_principal.municipio }}/{{ propriedade_principal.uf }} · {{ propriedade_principal.area_total_ha|num }} ha cadastrados</p></div>
-  <div class="jornada-status">{% selo propriedade_principal.status propriedade_principal.get_status_display %}<small>situação da sua participação</small></div>
+  <div>
+    <span class="jornada-rotulo">Propriedade vinculada à sua jornada</span>
+    <h2>{{ propriedade_principal.nome }}</h2>
+    <p>{{ propriedade_principal.municipio }}/{{ propriedade_principal.uf }} · {{ propriedade_principal.area_total_ha|num }} ha cadastrados</p>
+  </div>
+  <div class="jornada-status">
+    {% selo propriedade_principal.status propriedade_principal.get_status_display %}
+    <small>situação do cadastro na plataforma</small>
+  </div>
 </section>
-<div class="jornada-etapas" aria-label="Etapas da jornada">
-  <a class="feita" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}"><span>1</span><strong>Cadastro</strong><small>Propriedade registrada</small></a>
-  <a class="{% if documentos_pendentes %}atual{% else %}feita{% endif %}" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos"><span>2</span><strong>Documentos</strong><small>{% if documentos_pendentes %}Há itens para acompanhar{% else %}{{ documentos_enviados }} enviado{{ documentos_enviados|pluralize:"s" }}{% endif %}</small></a>
-  <a href="{% url 'monitoramento:mapa' %}"><span>3</span><strong>Diagnóstico</strong><small>Mapa e uso do solo</small></a>
-  <a href="{% url 'carbono:painel' %}"><span>4</span><strong>Estimativa</strong><small>Carbono preliminar</small></a>
-  <a class="externa" href="#etapas-externas"><span>5</span><strong>Etapas externas</strong><small>Quando aplicável</small></a>
+
+<div class="secao-titulo">
+  <h2>Caminho para um projeto de carbono</h2>
+  <span class="mudo">etapas da preparação e etapas externas</span>
+</div>
+<div class="jornada-etapas" aria-label="Etapas para estruturação de projeto de carbono">
+  <a class="feita" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">
+    <span>1</span><strong>Propriedade</strong><small>Cadastro e delimitação</small>
+  </a>
+  <a class="{% if documentos_pendentes %}atual{% else %}feita{% endif %}" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos">
+    <span>2</span><strong>Documentação</strong>
+    <small>{% if documentos_pendentes %}{{ documentos_pendentes }} item(ns) para revisar{% else %}{{ documentos_enviados }} documento(s) registrado(s){% endif %}</small>
+  </a>
+  <a href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=diagnostico">
+    <span>3</span><strong>Diagnóstico e plano</strong><small>Uso do solo e restauração</small>
+  </a>
+  <a href="{% url 'carbono:painel' %}">
+    <span>4</span><strong>Monitoramento e carbono</strong><small>Inventários e estimativas</small>
+  </a>
+  <div class="externa">
+    <span>5</span><strong>Verificação e emissão</strong><small>Etapa independente e posterior</small>
+  </div>
+</div>
+
+<div class="aviso aviso-info mt">
+  {% icone 'info' %}
+  <p><strong>Importante:</strong> uma estimativa em tCO₂e não é um crédito de carbono. A emissão depende de projeto elegível, metodologia aplicável, validação e verificação independentes e registro oficial.</p>
 </div>
 {% else %}
-<div class="aviso aviso-info">{% icone 'info' %}<p>Seu cadastro ainda não possui uma propriedade vinculada. Fale com a equipe do Restaura+ para iniciar o atendimento.</p></div>
+<div class="aviso aviso-info">
+  {% icone 'info' %}
+  <p>Seu cadastro ainda não possui uma propriedade vinculada. Fale com a equipe Restaura+ para iniciar a organização dos documentos e o diagnóstico da área.</p>
+</div>
 {% endif %}
 
-<div class="secao-titulo"><h2>O que você pode fazer agora</h2><span class="mudo">três ações para começar</span></div>
+<div class="secao-titulo">
+  <h2>Próximas ações</h2>
+  <span class="mudo">organize as informações que ajudam a estruturar o projeto</span>
+</div>
 <div class="grade g-3 jornada-acoes">
-  {% if propriedade_principal %}<a class="jornada-card" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos">{% icone 'documento' %}<div><h3>Enviar documentos</h3><p>Organize CAR, documentos fundiários, autorizações e evidências.</p><strong>{% if documentos_pendentes %}{{ documentos_pendentes }} pendência{{ documentos_pendentes|pluralize:"s" }}{% else %}Ver documentos{% endif %} {% icone 'seta' %}</strong></div></a>{% endif %}
-  <a class="jornada-card" href="{% url 'monitoramento:mapa' %}">{% icone 'mapa' %}<div><h3>Ver mapa preliminar</h3><p>Confira a delimitação da propriedade e as informações de uso do solo.</p><strong>Abrir mapa {% icone 'seta' %}</strong></div></a>
-  <a class="jornada-card" href="{% url 'monitoramento:alertas' %}">{% icone 'satelite' %}<div><h3>Acompanhar a área</h3><p>Consulte ocorrências e atualizações da equipe sobre sua propriedade.</p><strong>Ver acompanhamento {% icone 'seta' %}</strong></div></a>
+  {% if propriedade_principal %}
+  <a class="jornada-card" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=documentos">
+    {% icone 'documento' %}
+    <div><h3>Documentos da propriedade</h3><p>CAR, documentos fundiários, autorizações e evidências necessárias à análise.</p>
+      <strong>{% if documentos_pendentes %}{{ documentos_pendentes }} pendência(s) para acompanhar{% else %}Consultar documentação{% endif %} {% icone 'seta' %}</strong>
+    </div>
+  </a>
+  <a class="jornada-card" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}?aba=diagnostico">
+    {% icone 'mapa' %}
+    <div><h3>Diagnóstico e restauração</h3><p>Consulte o uso do solo, as áreas destinadas à restauração e o plano da propriedade.</p>
+      <strong>Ver diagnóstico {% icone 'seta' %}</strong>
+    </div>
+  </a>
+  {% endif %}
+  <a class="jornada-card" href="{% url 'monitoramento:mapa' %}">
+    {% icone 'satelite' %}
+    <div><h3>Monitoramento ambiental</h3><p>Acompanhe imagens, indicadores de vegetação e ocorrências registradas na área.</p>
+      <strong>Acompanhar área {% icone 'seta' %}</strong>
+    </div>
+  </a>
+  <a class="jornada-card" href="{% url 'carbono:painel' %}">
+    {% icone 'carbono' %}
+    <div><h3>Estimativa de carbono</h3><p>Veja inventários e resultados preliminares, separados de créditos verificados e emitidos.</p>
+      <strong>Ver impacto e carbono {% icone 'seta' %}</strong>
+    </div>
+  </a>
 </div>
 
 <div class="grade g-2 mt-g">
-  <section class="painel"><div class="painel-cab"><h2>Resumo da propriedade</h2>{% if propriedade_principal %}<a class="btn btn-texto btn-p" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">Detalhes {% icone 'seta' %}</a>{% endif %}</div><div class="painel-corpo"><div class="kpis"><div class="kpi"><div class="kpi-rotulo">Área para restauração</div><div class="kpi-valor">{{ amb.ha_destinados|num:1 }}<small>ha</small></div></div><div class="kpi destaque"><div class="kpi-rotulo">Já restaurada</div><div class="kpi-valor">{{ amb.ha_restauracao|num:1 }}<small>ha</small></div></div><div class="kpi"><div class="kpi-rotulo">Estimativa de carbono</div><div class="kpi-valor">{% if amb.estoque is not None %}{{ amb.estoque|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div><div class="kpi-nota">resultado preliminar</div></div></div></div></section>
-  <section class="painel"><div class="painel-cab"><h2>Seu acompanhamento</h2><a class="btn btn-texto btn-p" href="{% url 'monitoramento:alertas' %}">Ver tudo {% icone 'seta' %}</a></div><div class="painel-corpo sem-pad">{% for a in alertas_recentes %}<a class="item" href="{% url 'monitoramento:alerta' a.pk %}"><div style="display:flex;justify-content:space-between;gap:8px">{% selo a.prioridade a.get_prioridade_display %}<small class="mudo">{{ a.data|date:"d/m/Y" }}</small></div><strong>{{ a.titulo }}</strong><small>{{ a.propriedade }} · {{ a.get_tipo_display }}</small></a>{% empty %}{% vazio "Nenhuma ocorrência ativa" "Quando houver atualizações de monitoramento, elas aparecerão aqui." "check" %}{% endfor %}</div></section>
+  <section class="painel">
+    <div class="painel-cab">
+      <h2>Indicadores da propriedade</h2>
+      {% if propriedade_principal %}<a class="btn btn-texto btn-p" href="{% url 'propriedades:detalhe' propriedade_principal.pk %}">Ver detalhes {% icone 'seta' %}</a>{% endif %}
+    </div>
+    <div class="painel-corpo">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-rotulo">Área destinada à restauração</div><div class="kpi-valor">{{ amb.ha_destinados|num:1 }}<small>ha</small></div></div>
+        <div class="kpi destaque"><div class="kpi-rotulo">Área com restauração registrada</div><div class="kpi-valor">{{ amb.ha_restauracao|num:1 }}<small>ha</small></div></div>
+        <div class="kpi"><div class="kpi-rotulo">Estoque estimado de carbono</div><div class="kpi-valor">{% if amb.estoque is not None %}{{ amb.estoque|num:1 }}<small>tCO₂e</small>{% else %}—{% endif %}</div><div class="kpi-nota">estimativa preliminar · não é crédito</div></div>
+      </div>
+      <p class="mudo pequeno mt">Os indicadores dependem dos dados cadastrados e dos inventários disponíveis. Valores estimados não representam créditos emitidos nem receita garantida.</p>
+    </div>
+  </section>
+
+  <section class="painel">
+    <div class="painel-cab"><h2>Atualizações do monitoramento</h2><a class="btn btn-texto btn-p" href="{% url 'monitoramento:alertas' %}">Ver tudo {% icone 'seta' %}</a></div>
+    <div class="painel-corpo sem-pad">
+      {% for a in alertas_recentes %}
+      <a class="item" href="{% url 'monitoramento:alerta' a.pk %}">
+        <div style="display:flex;justify-content:space-between;gap:8px">{% selo a.prioridade a.get_prioridade_display %}<small class="mudo">{{ a.data|date:"d/m/Y" }}</small></div>
+        <strong>{{ a.titulo }}</strong><small>{{ a.propriedade }} · {{ a.get_tipo_display }}</small>
+      </a>
+      {% empty %}
+      {% vazio "Nenhuma atualização registrada" "Quando houver ocorrências ou novas leituras, elas aparecerão aqui." "check" %}
+      {% endfor %}
+    </div>
+  </section>
 </div>
-<section id="etapas-externas" class="aviso aviso-neutro mt-g">{% icone 'info' %}<p><strong>Fora deste MVP:</strong> projeto coletivo, auditoria, certificação, emissão e comercialização de créditos. Quando essas etapas forem necessárias, entidades independentes e as partes contratantes conduzem o processo.</p></section>
+
+<section class="painel mt-g">
+  <div class="painel-cab"><h2>Como os créditos chegam ao mercado</h2><span class="mudo">etapas que não são automáticas</span></div>
+  <div class="painel-corpo">
+    <div class="grade g-3">
+      <div><strong>1. Estruturação pela Restaura+</strong><p class="mudo pequeno mt">Organização de propriedades, documentos, dados geográficos, planos e evidências de monitoramento.</p></div>
+      <div><strong>2. Validação e verificação independentes</strong><p class="mudo pequeno mt">Entidades qualificadas avaliam o projeto e os resultados conforme a metodologia e o padrão escolhidos.</p></div>
+      <div><strong>3. Emissão e comercialização</strong><p class="mudo pequeno mt">Somente após a emissão no registro competente os créditos podem ser negociados e a receita distribuída conforme os contratos.</p></div>
+    </div>
+    <div class="aviso aviso-neutro mt">{% icone 'info' %}<p>A Restaura+ organiza e acompanha a preparação do projeto. Não certifica, não emite créditos e não garante financiamento, venda ou retorno financeiro. Empresas, bancos e fundações podem apoiar projetos por instrumentos e contratos próprios.</p></div>
+  </div>
+</section>
 {% endblock %}
