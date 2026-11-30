@@ -15,9 +15,9 @@
 <section class="lp-strip"><div><strong>Produtores rurais</strong><span>Mais acesso a oportunidades</span></div><div><strong>Empresas e financiadores</strong><span>Mais transparência na aplicação de recursos</span></div><div><strong>Meio ambiente</strong><span>Restauração acompanhada por evidências</span></div></section>
 
 <section class="lp-metrics" aria-label="Indicadores públicos da Restaura+">
-  <div class="lp-metrics-heading"><div class="lp-eyebrow">NOSSO ALCANCE</div><h2>Acompanhe o interesse pela <em>Restaura+</em></h2><p>Os indicadores são atualizados automaticamente com as visitas à apresentação e os contatos enviados.</p></div>
+  <div class="lp-metrics-heading"><div class="lp-eyebrow">NOSSO ALCANCE</div><h2>Acompanhe o interesse pela <em>Restaura+</em></h2><p>Os indicadores são atualizados automaticamente com os acessos à demonstração do agricultor e os contatos enviados.</p></div>
   <div class="lp-metrics-grid">
-    <article class="lp-metric-card"><span class="lp-metric-kicker">VISIBILIDADE</span><strong class="lp-metric-number" data-contador-acessos data-url="{% url 'core:metricas_publicas' %}" aria-live="polite">{{ total_acessos|default:0 }}</strong><span class="lp-metric-label">acessos à apresentação</span><span class="lp-metric-detail">Visualizações registradas nesta página</span></article>
+    <article class="lp-metric-card"><span class="lp-metric-kicker">DEMONSTRAÇÃO</span><strong class="lp-metric-number" data-contador-acessos data-url="{% url 'core:metricas_publicas' %}" aria-live="polite">{{ total_acessos|default:0 }}</strong><span class="lp-metric-label">logins demonstrativos</span><span class="lp-metric-detail">Entradas realizadas com a conta demonstrativa do agricultor</span></article>
     <article class="lp-metric-card"><span class="lp-metric-kicker">CONEXÕES</span><strong class="lp-metric-number">{{ total_interesses|default:0 }}</strong><span class="lp-metric-label">manifestações de interesse</span><span class="lp-metric-detail">Pessoas e organizações que entraram em contato</span></article>
   </div>
 </section>
