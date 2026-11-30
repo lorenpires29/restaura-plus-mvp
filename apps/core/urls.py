@@ -1,11 +1,12 @@
 from django.urls import path
 
-from . import views
+from . import landing, views
 
 app_name = "core"
 
 urlpatterns = [
-    path("", views.inicio, name="inicio"),
+    path("", landing.pagina_inicial, name="inicio_publico"),
+    path("painel/", views.inicio, name="inicio"),
     path("entrar/", views.Login.as_view(), name="login"),
     path("sair/", views.Logout.as_view(), name="logout"),
     path("notificacoes/<int:pk>/", views.notificacao, name="notificacao"),
