@@ -256,3 +256,23 @@ class ContatoInteresse(models.Model):
 
     def __str__(self):
         return f"{self.nome} · {self.get_interesse_display()}"
+
+
+class AcessoDemonstrativo(models.Model):
+    """Registra cada autenticação bem-sucedida na conta demonstrativa do agricultor."""
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="acessos_demonstrativos",
+    )
+    acessado_em = models.DateTimeField("acessado em", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "acesso demonstrativo"
+        verbose_name_plural = "acessos demonstrativos"
+        ordering = ["-acessado_em"]
+
+    def __str__(self):
+        return f"Acesso demonstrativo · {self.acessado_em:%d/%m/%Y %H:%M}"
