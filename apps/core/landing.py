@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.db.models import Q
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import ContatoInteresseForm
 from .models import ContatoInteresse, Notificacao, Perfil, Usuario, VisitaLanding
@@ -17,6 +18,14 @@ def pagina_inicial(request):
         "total_interesses": ContatoInteresse.objects.count(),
         "form_contato": ContatoInteresseForm(),
     })
+
+
+@require_GET
+def metricas_publicas(request):
+    """Entrega o total atualizado de visitas para o contador público."""
+    response = JsonResponse({"total_acessos": VisitaLanding.objects.count()})
+    response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    return response
 
 
 @require_POST
