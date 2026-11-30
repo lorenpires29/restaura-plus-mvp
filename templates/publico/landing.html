@@ -25,23 +25,40 @@
 <section class="lp-section lp-process" id="como-funciona"><div class="lp-section-head"><div class="lp-eyebrow">COMO FUNCIONA</div><h2>Da propriedade à oportunidade de mercado.</h2><p>Uma jornada organizada para conectar quem restaura a quem pode financiar e apoiar projetos.</p></div><div class="lp-steps"><article><b>01</b><h3>Mapear</h3><p>Cadastro da propriedade, localização, documentos e diagnóstico preliminar.</p></article><article><b>02</b><h3>Estruturar</h3><p>Organização documental, planejamento da restauração e preparação técnica.</p></article><article><b>03</b><h3>Monitorar</h3><p>Acompanhamento ambiental e registro de evidências ao longo do projeto.</p></article><article><b>04</b><h3>Verificar</h3><p>Encaminhamento para avaliação e verificação por entidades independentes, conforme o padrão aplicável.</p></article><article><b>05</b><h3>Comercializar</h3><p>Após emissão no programa ou registro, os créditos podem ser negociados conforme contratos e regras aplicáveis.</p></article></div></section>
 <section class="lp-section lp-audience" id="publicos"><div class="lp-section-head"><div class="lp-eyebrow">UMA REDE DE VALOR</div><h2>Uma solução para quem produz, investe e preserva.</h2></div><div class="lp-audience-grid"><article><span>01 / PRODUTORES</span><h3>Produtores rurais</h3><p>Apoio para organizar informações da propriedade, acessar oportunidades de financiamento e participar de projetos de restauração.</p></article><article><span>02 / FINANCIADORES</span><h3>Empresas, bancos e fundações</h3><p>Mais visibilidade sobre projetos apoiados, aplicação de recursos e evidências de execução e impacto.</p></article><article><span>03 / PARCEIROS TÉCNICOS</span><h3>Especialistas e verificadores</h3><p>Informações estruturadas para apoiar a análise técnica, a validação e a verificação independente.</p></article></div></section>
 <section class="lp-section lp-contact" id="contato">
-<div class="lp-section-head"><div class="lp-eyebrow">FALE COM A RESTAURA+</div><h2>Tem interesse em conhecer ou construir essa solução com a gente?</h2><p>Conte um pouco sobre seu interesse. Nossa equipe poderá retornar para conversar sobre o MVP, oportunidades de parceria, apoio a projetos e demonstração da plataforma.</p></div>
-{% if messages %}<div class="lp-feedback">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
-{% if form_contato.errors %}<div class="lp-feedback lp-feedback-error">Confira os campos destacados e tente novamente.</div>{% endif %}
-<form class="lp-contact-form" method="post" action="{% url 'core:contato_publico' %}">
-{% csrf_token %}
-<div class="lp-form-grid">
-<label>Seu nome<input type="text" name="nome" maxlength="140" required placeholder="Nome completo" value="{{ form_contato.nome.value|default:'' }}"></label>
-<label>E-mail para retorno<input type="email" name="email" maxlength="254" required placeholder="voce@empresa.com.br" value="{{ form_contato.email.value|default:'' }}"></label>
-<label>Telefone / WhatsApp<input type="text" name="telefone" maxlength="30" placeholder="(00) 00000-0000" value="{{ form_contato.telefone.value|default:'' }}"></label>
-<label>Empresa ou organização <small>(opcional)</small><input type="text" name="organizacao" maxlength="160" placeholder="Nome da organização" value="{{ form_contato.organizacao.value|default:'' }}"></label>
-<label class="wide">Como você quer participar?<select name="interesse" required><option value="">Selecione uma opção</option><option value="PRODUTOR">Produtor rural</option><option value="EMPRESA">Empresa</option><option value="BANCO">Banco / instituição financeira</option><option value="FUNDACAO">Fundação / instituto</option><option value="PARCEIRO">Parceiro técnico</option><option value="OUTRO">Outro</option></select></label>
-<label class="wide">Mensagem<textarea name="mensagem" rows="4" maxlength="2000" required placeholder="Tenho interesse em conhecer o MVP, apoiar um projeto, conversar sobre parceria...">{{ form_contato.mensagem.value|default:'' }}</textarea></label>
-<input type="text" name="website" class="lp-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="lp-contact-layout">
+  <div class="lp-contact-intro">
+    <div class="lp-eyebrow">CONEXÕES QUE GERAM IMPACTO</div>
+    <h2>Vamos transformar <em>interesse em ação?</em></h2>
+    <p class="lp-contact-lead">A Restaura+ está construindo caminhos para aproximar propriedades rurais, parceiros técnicos e organizações que acreditam na restauração produtiva.</p>
+    <p>Se você quer conhecer o MVP, levar um projeto, apoiar uma iniciativa ou construir uma parceria, queremos ouvir você.</p>
+    <div class="lp-contact-benefits">
+      <div><span>01</span><p><strong>Conheça o MVP</strong><small>Agende uma conversa e veja a plataforma em funcionamento.</small></p></div>
+      <div><span>02</span><p><strong>Apresente uma oportunidade</strong><small>Compartilhe uma propriedade, projeto ou iniciativa de restauração.</small></p></div>
+      <div><span>03</span><p><strong>Construa uma parceria</strong><small>Conecte sua empresa, instituição ou conhecimento técnico à solução.</small></p></div>
+    </div>
+    <div class="lp-contact-assurance"><span>↗</span> Nossa equipe receberá sua mensagem e poderá entrar em contato pelos dados informados.</div>
+  </div>
+  <div class="lp-contact-panel">
+    <div class="lp-contact-panel-head"><span>FALE COM A GENTE</span><h3>Conte como podemos conversar</h3><p>Preencha os campos abaixo. Leva menos de 2 minutos.</p></div>
+    {% if messages %}<div class="lp-feedback">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% if form_contato.errors %}<div class="lp-feedback lp-feedback-error">Confira os campos destacados e tente novamente.</div>{% endif %}
+    <form class="lp-contact-form" method="post" action="{% url 'core:contato_publico' %}">
+      {% csrf_token %}
+      <div class="lp-form-grid">
+        <label>Nome completo<input type="text" name="nome" maxlength="140" required placeholder="Como podemos chamar você?" value="{{ form_contato.nome.value|default:'' }}"></label>
+        <label>E-mail<input type="email" name="email" maxlength="254" required placeholder="voce@exemplo.com" value="{{ form_contato.email.value|default:'' }}"></label>
+        <label>Telefone / WhatsApp <small>(opcional)</small><input type="text" name="telefone" maxlength="30" placeholder="(00) 00000-0000" value="{{ form_contato.telefone.value|default:'' }}"></label>
+        <label>Empresa ou organização <small>(opcional)</small><input type="text" name="organizacao" maxlength="160" placeholder="Nome da organização" value="{{ form_contato.organizacao.value|default:'' }}"></label>
+        <label class="wide">Qual é o seu perfil?<select name="interesse" required><option value="">Selecione uma opção</option><option value="PRODUTOR">Sou produtor(a) rural</option><option value="EMPRESA">Represento uma empresa</option><option value="BANCO">Banco / instituição financeira</option><option value="FUNDACAO">Fundação / instituto</option><option value="PARCEIRO">Parceiro(a) técnico(a)</option><option value="OUTRO">Outro interesse</option></select></label>
+        <label class="wide">Como podemos ajudar?<textarea name="mensagem" rows="4" maxlength="2000" required placeholder="Quero conhecer o MVP, apresentar uma propriedade, conversar sobre parceria...">{{ form_contato.mensagem.value|default:'' }}</textarea></label>
+        <input type="text" name="website" class="lp-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </div>
+      <button class="lp-button primary" type="submit">Enviar meu interesse <span>→</span></button>
+      <p class="lp-form-privacy">Ao enviar, você autoriza a equipe Restaura+ a utilizar esses dados para responder à sua solicitação. Não compartilharemos suas informações para outras finalidades.</p>
+    </form>
+  </div>
 </div>
-<button class="lp-button primary" type="submit">Enviar manifestação de interesse <span>→</span></button>
-<p class="lp-form-privacy">Seus dados serão usados apenas para retornar sobre o interesse informado.</p>
-</form></section>
+</section>
 <section class="lp-cta"><div><div class="lp-eyebrow">RESTAURA+</div><h2>O próximo ciclo de valor começa com uma propriedade bem estruturada.</h2><p>Conheça a demonstração da plataforma e acompanhe como a Restaura+ organiza essa jornada.</p></div><a class="lp-button primary" href="{% url 'core:login' %}">Entrar na plataforma <span>→</span></a></section>
 </main><footer class="lp-footer"><a class="lp-brand" href="#inicio"><img src="{% static 'img/simbolo.svg' %}" alt=""><span>Restaura+<small>Restauração produtiva · Mato Grosso</small></span></a><p>Projeto desenvolvido para o Hackathon de Clima Cuiabá 2026 · Desafio 03 — Finanças verdes.</p><small>Créditos de carbono dependem de elegibilidade, metodologia, validação, verificação e emissão por programas e registros competentes. A plataforma não garante retorno financeiro.</small></footer>
 </body></html>
