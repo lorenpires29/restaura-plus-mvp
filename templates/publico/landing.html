@@ -24,6 +24,7 @@
 <section class="lp-section lp-contact" id="contato">
 <div class="lp-section-head"><div class="lp-eyebrow">FALE COM A RESTAURA+</div><h2>Tem interesse em conhecer ou construir essa solução com a gente?</h2><p>Conte um pouco sobre seu interesse. Nossa equipe poderá retornar para conversar sobre o MVP, oportunidades de parceria, apoio a projetos e demonstração da plataforma.</p></div>
 {% if messages %}<div class="lp-feedback">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+{% if form_contato.errors %}<div class="lp-feedback lp-feedback-error">Confira os campos destacados e tente novamente.</div>{% endif %}
 <form class="lp-contact-form" method="post" action="{% url 'core:contato_publico' %}">
 {% csrf_token %}
 <div class="lp-form-grid">
