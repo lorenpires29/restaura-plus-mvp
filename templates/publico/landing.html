@@ -17,7 +17,7 @@
 <section class="lp-metrics" aria-label="Indicadores públicos da Restaura+">
   <div class="lp-metrics-heading"><div class="lp-eyebrow">NOSSO ALCANCE</div><h2>Acompanhe o interesse pela <em>Restaura+</em></h2><p>Os indicadores são atualizados automaticamente com as visitas à apresentação e os contatos enviados.</p></div>
   <div class="lp-metrics-grid">
-    <article class="lp-metric-card"><span class="lp-metric-kicker">VISIBILIDADE</span><strong class="lp-metric-number">{{ total_acessos|default:0 }}</strong><span class="lp-metric-label">acessos à apresentação</span><span class="lp-metric-detail">Visualizações registradas nesta página</span></article>
+    <article class="lp-metric-card"><span class="lp-metric-kicker">VISIBILIDADE</span><strong class="lp-metric-number" data-contador-acessos data-url="{% url 'core:metricas_publicas' %}" aria-live="polite">{{ total_acessos|default:0 }}</strong><span class="lp-metric-label">acessos à apresentação</span><span class="lp-metric-detail">Visualizações registradas nesta página</span></article>
     <article class="lp-metric-card"><span class="lp-metric-kicker">CONEXÕES</span><strong class="lp-metric-number">{{ total_interesses|default:0 }}</strong><span class="lp-metric-label">manifestações de interesse</span><span class="lp-metric-detail">Pessoas e organizações que entraram em contato</span></article>
   </div>
 </section>
@@ -61,4 +61,29 @@
 </section>
 <section class="lp-cta"><div><div class="lp-eyebrow">RESTAURA+</div><h2>O próximo ciclo de valor começa com uma propriedade bem estruturada.</h2><p>Conheça a demonstração da plataforma e acompanhe como a Restaura+ organiza essa jornada.</p></div><a class="lp-button primary" href="{% url 'core:login' %}">Entrar na plataforma <span>→</span></a></section>
 </main><footer class="lp-footer"><a class="lp-brand" href="#inicio"><img src="{% static 'img/simbolo.svg' %}" alt=""><span>Restaura+<small>Restauração produtiva · Mato Grosso</small></span></a><p>Projeto desenvolvido para o Hackathon de Clima Cuiabá 2026 · Desafio 03 — Finanças verdes.</p><small>Créditos de carbono dependem de elegibilidade, metodologia, validação, verificação e emissão por programas e registros competentes. A plataforma não garante retorno financeiro.</small></footer>
+<script>
+(() => {
+  const contador = document.querySelector("[data-contador-acessos]");
+  if (!contador) return;
+  const atualizarAcessos = async () => {
+    if (document.visibilityState !== "visible") return;
+    try {
+      const resposta = await fetch(contador.dataset.url, {
+        method: "GET",
+        cache: "no-store",
+        headers: { "Accept": "application/json" }
+      });
+      if (!resposta.ok) return;
+      const dados = await resposta.json();
+      if (Number.isFinite(dados.total_acessos)) {
+        contador.textContent = dados.total_acessos.toLocaleString("pt-BR");
+      }
+    } catch (_) {
+      // Mantém o último total renderizado caso a atualização falhe.
+    }
+  };
+  atualizarAcessos();
+  window.setInterval(atualizarAcessos, 12000);
+})();
+</script>
 </body></html>
