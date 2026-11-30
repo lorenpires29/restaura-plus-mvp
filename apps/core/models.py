@@ -214,3 +214,45 @@ class Notificacao(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class VisitaLanding(models.Model):
+    """Registra visualizações públicas da página inicial, sem armazenar IP."""
+    criada_em = models.DateTimeField("acessada em", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "acesso à landing page"
+        verbose_name_plural = "acessos à landing page"
+        ordering = ["-criada_em"]
+
+
+class ContatoInteresse(models.Model):
+    class Interesse(models.TextChoices):
+        PRODUTOR = "PRODUTOR", "Produtor rural"
+        EMPRESA = "EMPRESA", "Empresa"
+        BANCO = "BANCO", "Banco / instituição financeira"
+        FUNDACAO = "FUNDACAO", "Fundação / instituto"
+        PARCEIRO = "PARCEIRO", "Parceiro técnico"
+        OUTRO = "OUTRO", "Outro"
+
+    class Situacao(models.TextChoices):
+        NOVO = "NOVO", "Novo"
+        CONTATADO = "CONTATADO", "Em contato"
+        CONCLUIDO = "CONCLUIDO", "Concluído"
+
+    nome = models.CharField("nome", max_length=140)
+    email = models.EmailField("e-mail")
+    telefone = models.CharField("telefone / WhatsApp", max_length=30, blank=True)
+    organizacao = models.CharField("organização", max_length=160, blank=True)
+    interesse = models.CharField("perfil de interesse", max_length=20, choices=Interesse.choices)
+    mensagem = models.TextField("mensagem", max_length=2000)
+    situacao = models.CharField("situação", max_length=20, choices=Situacao.choices, default=Situacao.NOVO)
+    criado_em = models.DateTimeField("recebido em", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "contato de interesse"
+        verbose_name_plural = "contatos de interesse"
+        ordering = ["-criado_em"]
+
+    def __str__(self):
+        return f"{self.nome} · {self.get_interesse_display()}"
