@@ -1,10 +1,10 @@
 from django.contrib import messages
-from django.db.models import Count
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import ContatoInteresseForm
-from .models import ContatoInteresse, VisitaLanding
+from .models import ContatoInteresse, Notificacao, Perfil, Usuario, VisitaLanding
 
 
 def pagina_inicial(request):
@@ -12,22 +12,32 @@ def pagina_inicial(request):
     if request.user.is_authenticated:
         return redirect("core:inicio")
     VisitaLanding.objects.create()
-    total_acessos = VisitaLanding.objects.count()
-    contatos = ContatoInteresse.objects.count()
     return render(request, "publico/landing.html", {
-        "total_acessos": total_acessos,
-        "total_interesses": contatos,
+        "total_acessos": VisitaLanding.objects.count(),
+        "total_interesses": ContatoInteresse.objects.count(),
         "form_contato": ContatoInteresseForm(),
     })
 
 
 @require_POST
 def enviar_contato(request):
-    """Recebe manifestações públicas de interesse no MVP."""
+    """Salva o contato e avisa administradores dentro da própria plataforma."""
     form = ContatoInteresseForm(request.POST)
     if form.is_valid():
-        form.save()
-        messages.success(request, "Obrigado pelo interesse! Sua mensagem foi recebida pela equipe Restaura+.")
+        contato = form.save()
+        administradores = Usuario.objects.filter(is_active=True).filter(
+            Q(is_superuser=True) | Q(perfil=Perfil.ADMIN)
+        ).distinct()
+        Notificacao.objects.bulk_create([
+            Notificacao(
+                usuario=administrador,
+                titulo="Novo contato pela landing page",
+                texto=f"{contato.nome} · {contato.get_interesse_display()} · {contato.email}",
+                link="/gestao/contatos/",
+            )
+            for administrador in administradores
+        ])
+        messages.success(request, "Recebemos seu contato! Nossa equipe retornará em breve.")
         return redirect("/#contato")
     messages.error(request, "Não foi possível enviar. Confira os campos e tente novamente.")
     return render(request, "publico/landing.html", {

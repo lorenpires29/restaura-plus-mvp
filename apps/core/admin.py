@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import ContatoInteresse, Documento, HistoricoAlteracao, Notificacao, Usuario, VisitaLanding
+from .models import Documento, HistoricoAlteracao, Notificacao, Usuario, VisitaLanding
 
 
 @admin.register(Usuario)
@@ -33,15 +33,6 @@ class HistoricoAdmin(admin.ModelAdmin):
 
 admin.site.register(Notificacao)
 
-
-@admin.register(ContatoInteresse)
-class ContatoInteresseAdmin(admin.ModelAdmin):
-    list_display = ["nome", "email", "telefone", "interesse", "situacao", "criado_em"]
-    list_filter = ["interesse", "situacao", "criado_em"]
-    search_fields = ["nome", "email", "telefone", "organizacao", "mensagem"]
-    readonly_fields = ["criado_em"]
-    list_editable = ["situacao"]
-    ordering = ["-criado_em"]
 
 
 @admin.register(VisitaLanding)

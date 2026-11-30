@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load restaura %}
+{% block titulo %}Contatos recebidos{% endblock %}{% block titulo_topo %}Contatos recebidos{% endblock %}
+{% block conteudo %}
+<div class="cab-pagina">
+  <div><div class="sobre">Relacionamento · Landing page</div><h1>Contatos recebidos</h1><p class="sub">Gerencie, acompanhe e dê retorno às pessoas e organizações interessadas na Restaura+.</p></div>
+</div>
+<div class="grade g-3 mb">
+  <div class="kpi"><div class="kpi-rotulo">Novos contatos</div><div class="kpi-valor">{{ total_novos }}</div><div class="kpi-nota">Aguardando primeiro retorno</div></div>
+  <div class="kpi"><div class="kpi-rotulo">Total de manifestações</div><div class="kpi-valor">{{ total }}</div><div class="kpi-nota">Conforme filtros aplicados</div></div>
+</div>
+<div class="painel">
+  <form class="filtros" method="get">
+    <div class="busca">{% icone 'busca' %}<input type="search" name="q" value="{{ q }}" placeholder="Buscar nome, e-mail, organização ou mensagem"></div>
+    <select name="situacao"><option value="">Todas as situações</option>{% for v, r in situacoes %}<option value="{{ v }}" {% if situacao_atual == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select>
+    <button class="btn btn-secundario btn-p" type="submit">Filtrar</button>
+    <span class="total">{{ total }} contato{{ total|pluralize }}</span>
+  </form>
+  {% if objetos %}
+  <div class="tabela-wrap"><table class="tabela">
+    <thead><tr><th>Interessado</th><th>Perfil / organização</th><th>Recebido em</th><th>Mensagem</th><th>Situação</th><th>Atualizar</th></tr></thead>
+    <tbody>{% for c in objetos %}
+      <tr>
+        <td class="principal-cel">{{ c.nome }}<small>{{ c.email }}{% if c.telefone %} · {{ c.telefone }}{% endif %}</small></td>
+        <td>{{ c.get_interesse_display }}<small>{{ c.organizacao|default:"—" }}</small></td>
+        <td class="mudo">{{ c.criado_em|date:"d/m/Y H:i" }}</td>
+        <td style="min-width:220px;max-width:360px;white-space:normal">{{ c.mensagem|truncatechars:180 }}</td>
+        <td>{% if c.situacao == "NOVO" %}{% selo 'PENDENTE' 'Novo' %}{% elif c.situacao == "CONTATADO" %}{% selo 'APROVADO' 'Em contato' %}{% else %}{% selo 'CONCLUIDO' 'Concluído' %}{% endif %}</td>
+        <td><form method="post" action="{% url 'core:contato_interesse_situacao' c.pk %}" style="display:flex;gap:6px;align-items:center">{% csrf_token %}<select name="situacao" aria-label="Situação de {{ c.nome }}">{% for v,r in situacoes %}<option value="{{ v }}" {% if c.situacao == v %}selected{% endif %}>{{ r }}</option>{% endfor %}</select><button class="btn btn-p btn-primario" type="submit">Salvar</button></form></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% include "core/_paginacao.html" %}
+  {% else %}{% vazio "Nenhum contato encontrado" "Quando alguém preencher o formulário público, a manifestação aparecerá aqui." "usuarios" %}{% endif %}
+</div>
+{% endblock %}

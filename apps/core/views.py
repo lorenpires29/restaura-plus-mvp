@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -11,7 +12,7 @@ from . import indicadores, permissoes
 from .forms import DocumentoForm, LoginForm, UsuarioForm
 from .historico import registrar
 from .listagem import filtrar, paginar
-from .models import Documento, HistoricoAlteracao, Notificacao, Perfil, Usuario
+from .models import ContatoInteresse, Documento, HistoricoAlteracao, Notificacao, Perfil, Usuario
 
 CONTAS_DEMO = [
     {"usuario": "agricultor", "nome": "José Aparecido Moraes", "perfil": "Produtor rural · Chapada dos Guimarães", "iniciais": "JM"},
@@ -88,6 +89,47 @@ def notificacoes_lidas(request):
     if destino and url_has_allowed_host_and_scheme(destino, allowed_hosts={request.get_host()}):
         return redirect(destino)
     return redirect("core:inicio")
+
+
+
+# ---------------------------------------------------------------------------
+# Contatos recebidos pela landing page (gestão dentro da plataforma)
+# ---------------------------------------------------------------------------
+
+@permissoes.perfil_requerido(Perfil.ADMIN)
+def contatos_interesse(request):
+    qs = ContatoInteresse.objects.all()
+    termo = request.GET.get("q", "").strip()
+    situacao = request.GET.get("situacao", "").strip()
+    if termo:
+        qs = qs.filter(
+            Q(nome__icontains=termo) | Q(email__icontains=termo)
+            | Q(telefone__icontains=termo) | Q(organizacao__icontains=termo)
+            | Q(mensagem__icontains=termo)
+        )
+    if situacao in dict(ContatoInteresse.Situacao.choices):
+        qs = qs.filter(situacao=situacao)
+    return render(request, "core/contatos_interesse.html", {
+        **paginar(request, qs, 20),
+        "q": termo,
+        "situacao_atual": situacao,
+        "situacoes": ContatoInteresse.Situacao.choices,
+        "total_novos": ContatoInteresse.objects.filter(situacao=ContatoInteresse.Situacao.NOVO).count(),
+    })
+
+
+@permissoes.perfil_requerido(Perfil.ADMIN)
+@require_POST
+def contato_interesse_situacao(request, pk):
+    contato = get_object_or_404(ContatoInteresse, pk=pk)
+    situacao = request.POST.get("situacao")
+    if situacao not in dict(ContatoInteresse.Situacao.choices):
+        messages.error(request, "Situação inválida.")
+    else:
+        contato.situacao = situacao
+        contato.save(update_fields=["situacao"])
+        messages.success(request, f"Contato de {contato.nome} atualizado.")
+    return redirect("core:contatos_interesse")
 
 
 # ---------------------------------------------------------------------------
