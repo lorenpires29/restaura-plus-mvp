@@ -32,3 +32,25 @@ class HistoricoAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Notificacao)
+
+
+@admin.register(__import__("apps.core.models", fromlist=["ContatoInteresse"]).ContatoInteresse)
+class ContatoInteresseAdmin(admin.ModelAdmin):
+    list_display = ["nome", "email", "telefone", "interesse", "situacao", "criado_em"]
+    list_filter = ["interesse", "situacao", "criado_em"]
+    search_fields = ["nome", "email", "telefone", "organizacao", "mensagem"]
+    readonly_fields = ["criado_em"]
+    list_editable = ["situacao"]
+    ordering = ["-criado_em"]
+
+
+@admin.register(__import__("apps.core.models", fromlist=["VisitaLanding"]).VisitaLanding)
+class VisitaLandingAdmin(admin.ModelAdmin):
+    list_display = ["criada_em"]
+    readonly_fields = ["criada_em"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
