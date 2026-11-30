@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Build de demonstração do Restaura+ no Render.
+# Build do Restaura+ sem apagar dados persistidos.
 set -o errexit
 
 pip install -r requirements.txt
 python manage.py collectstatic --no-input
 python manage.py migrate --noinput
 
-# Esta instância é exclusivamente demonstrativa: recria a base fictícia
-# em cada deploy para garantir usuários e dados de apresentação conhecidos.
-python manage.py carregar_demo
+# A carga demonstrativa é manual. carregar_demo executa flush por padrão
+# e NÃO deve ser executado automaticamente em deploys.
