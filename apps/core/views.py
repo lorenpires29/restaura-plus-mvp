@@ -12,7 +12,7 @@ from . import indicadores, permissoes
 from .forms import DocumentoForm, LoginForm, UsuarioForm
 from .historico import registrar
 from .listagem import filtrar, paginar
-from .models import ContatoInteresse, Documento, HistoricoAlteracao, Notificacao, Perfil, Usuario
+from .models import AcessoDemonstrativo, ContatoInteresse, Documento, HistoricoAlteracao, Notificacao, Perfil, Usuario
 
 CONTAS_DEMO = [
     {"usuario": "agricultor", "nome": "José Aparecido Moraes", "perfil": "Produtor rural · Chapada dos Guimarães", "iniciais": "JM"},
@@ -25,6 +25,14 @@ class Login(auth_views.LoginView):
     template_name = "core/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        """Conta somente autenticações concluídas na conta demo do agricultor."""
+        resposta = super().form_valid(form)
+        usuario = form.get_user()
+        if settings.MODO_DEMONSTRACAO and usuario.username == "agricultor":
+            AcessoDemonstrativo.objects.create(usuario=usuario)
+        return resposta
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
