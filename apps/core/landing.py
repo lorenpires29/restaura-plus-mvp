@@ -5,16 +5,15 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import ContatoInteresseForm
-from .models import ContatoInteresse, Notificacao, Perfil, Usuario, VisitaLanding
+from .models import AcessoDemonstrativo, ContatoInteresse, Notificacao, Perfil, Usuario
 
 
 def pagina_inicial(request):
-    """Apresentação pública e contador de acessos da Restaura+."""
+    """Apresentação pública e contador de logins da conta demo do agricultor."""
     if request.user.is_authenticated:
         return redirect("core:inicio")
-    VisitaLanding.objects.create()
     return render(request, "publico/landing.html", {
-        "total_acessos": VisitaLanding.objects.count(),
+        "total_acessos": AcessoDemonstrativo.objects.count(),
         "total_interesses": ContatoInteresse.objects.count(),
         "form_contato": ContatoInteresseForm(),
     })
@@ -22,8 +21,8 @@ def pagina_inicial(request):
 
 @require_GET
 def metricas_publicas(request):
-    """Entrega o total atualizado de visitas para o contador público."""
-    response = JsonResponse({"total_acessos": VisitaLanding.objects.count()})
+    """Entrega o total atualizado de logins demonstrativos do agricultor."""
+    response = JsonResponse({"total_acessos": AcessoDemonstrativo.objects.count()})
     response["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     return response
 
@@ -51,6 +50,6 @@ def enviar_contato(request):
     messages.error(request, "Não foi possível enviar. Confira os campos e tente novamente.")
     return render(request, "publico/landing.html", {
         "form_contato": form,
-        "total_acessos": VisitaLanding.objects.count(),
+        "total_acessos": AcessoDemonstrativo.objects.count(),
         "total_interesses": ContatoInteresse.objects.count(),
     }, status=400)
