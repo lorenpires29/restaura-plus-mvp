@@ -4,6 +4,7 @@ Os valores vêm de variáveis de ambiente (ou do arquivo .env). Veja .env.exampl
 """
 from pathlib import Path
 import os
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -119,6 +120,11 @@ if DATABASE_URL.startswith(("postgres://", "postgresql://", "postgis://")):
         }
     }
 else:
+    if not DEBUG:
+        raise ImproperlyConfigured(
+            "DATABASE_URL precisa estar configurada em produção. "
+            "A aplicação não pode alternar silenciosamente para SQLite, pois isso causa perda de dados nos deploys."
+        )
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
