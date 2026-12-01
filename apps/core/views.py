@@ -30,7 +30,9 @@ class Login(auth_views.LoginView):
         """Conta somente autenticações concluídas na conta demo do agricultor."""
         resposta = super().form_valid(form)
         usuario = form.get_user()
-        if settings.MODO_DEMONSTRACAO and usuario.username == "agricultor":
+        if usuario.username.casefold() == "agricultor":
+            # A conta pública de demonstração deve ser contabilizada mesmo que
+            # o modo de demonstração seja desligado para outras funcionalidades.
             AcessoDemonstrativo.objects.create(usuario=usuario)
         return resposta
 
